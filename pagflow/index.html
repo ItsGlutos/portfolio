@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PagFlow — interface completa, tema por tema</title>
+<meta name="description" content="Réplica interativa da interface do PagFlow: as duas telas, os doze temas, as configurações e a revisão de envio. Só o visual — nada é lido, gerado ou enviado.">
+<link rel="icon" href="assets/brand/pagflow-dark.png">
+<script>
+  /* evita o piscar do tabuleiro escuro para quem já escolheu um tema claro */
+  (function () {
+    try {
+      var key = localStorage.getItem("pagflow:theme");
+      if (key) document.documentElement.setAttribute("data-boot", key);
+    } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="masthead">
+    <a class="masthead__back" href="../index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      Portfólio
+    </a>
+    <div class="masthead__titles">
+      <p class="kicker"><i aria-hidden="true"></i>Case · PagFlow 3.0 <span class="kicker__sep">·</span> simulação visual</p>
+      <h1>O app inteiro, <em>tema por tema.</em></h1>
+      <p class="lede">
+        Réplica fiel da interface em PyQt6: as duas telas de trabalho, o diálogo
+        de configurações com cinco abas, a revisão de envio e os doze temas do
+        aplicativo. Tudo responde — nada é lido, gerado ou enviado.
+      </p>
+    </div>
+    <div class="masthead__meta">
+      <button class="masthead__themes" id="railToggle" type="button" aria-expanded="false" aria-controls="rail" aria-label="Abrir temas e demonstração">
+        12 temas · demo
+        <svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.4 1.8 6 6.2l4.6-4.4"/></svg>
+      </button>
+      <span>1280 × 960</span>
+    </div>
+  </header>
+
+  <p class="mobile-note">Melhor em tela grande: a janela do app tem 1280 × 960 e fica reduzida aqui.</p>
+
+  <div class="stage">
+    <div class="frame-wrap" id="frameWrap">
+      <div class="board" id="board">
+        <div class="app" id="app" data-theme="dark">
+          <canvas id="sky" aria-hidden="true"></canvas>
+          <canvas id="particles" aria-hidden="true"></canvas>
+          <canvas id="veil" aria-hidden="true"></canvas>
+
+          <div class="shell">
+            <div class="topbar">
+              <span class="meta">FEITO POR GUSTAVO PINHEIRO</span>
+              <div class="topbar__actions">
+                <button class="icon-btn" id="btnConfig" type="button" aria-label="Configurações" title="Configurações">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.9 4.6a1.7 1.7 0 0 0 1.03-1.55V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 8.9v.06A1.7 1.7 0 0 0 20.94 10H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1.03z"/></svg>
+                </button>
+                <button class="toggle" id="themeToggle" type="button" aria-label="Alternar entre tema escuro e claro" aria-pressed="false" title="Alternar entre tema escuro e claro">
+                  <span class="toggle__icon toggle__moon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.7 3.1a7.1 7.1 0 1 0 0 13.9 8.4 8.4 0 0 1 0-13.9Z"/></svg>
+                  </span>
+                  <span class="toggle__icon toggle__sun" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.6v2M12 19.4v2M2.6 12h2M19.4 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/></svg>
+                  </span>
+                  <i class="toggle__knob" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <header class="brand">
+              <span class="brand__logo" id="brandLogo"><img src="assets/brand/pagflow-dark.png" alt=""></span>
+              <span class="brand__text">
+                <span class="brand__title" id="brandTitle">PagFlow</span>
+                <span class="brand__sub" id="brandSub">Consolidação de pagamentos SAP</span>
+              </span>
+              <span class="brand__badge">XLS → XLSX</span>
+            </header>
+
+            <div class="switch" id="viewSwitch" role="tablist" aria-label="Tela do aplicativo">
+              <span class="switch__thumb" aria-hidden="true"></span>
+              <button class="switch__btn" type="button" role="tab" aria-selected="true" aria-controls="pageGerar">Gerar Excel</button>
+              <button class="switch__btn" type="button" role="tab" aria-selected="false" aria-controls="pageEnvio">Envio de e-mails</button>
+            </div>
+
+            <div class="stack" id="stack">
+              <!-- ── tela 1 · gerar excel ───────────────────────────────── -->
+              <section class="page" id="pageGerar" role="tabpanel" aria-label="Gerar Excel">
+                <div class="page__body">
+                  <div class="group">
+                    <div class="section"><span class="chip" aria-hidden="true">1</span><span class="section__title">Nome do arquivo de saída</span></div>
+                    <input class="field" id="entryNome" type="text" placeholder="ex.: relatorio_outubro" autocomplete="off" aria-label="Nome do arquivo de saída" spellcheck="false">
+                  </div>
+
+                  <div class="group">
+                    <div class="section"><span class="chip" aria-hidden="true">2</span><span class="section__title">Pasta com os arquivos de entrada</span></div>
+                    <div class="row">
+                      <input class="field" id="entryPasta" type="text" placeholder="Selecione a pasta..." autocomplete="off" aria-label="Pasta com os arquivos de entrada" spellcheck="false">
+                      <button class="icon-field" id="btnPasta" type="button" aria-label="Selecionar pasta de entrada" title="Selecionar pasta de entrada">
+                        <svg viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4.4h6.6l2 2.3h7.4v11H1z"/></svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="group">
+                    <div class="section"><span class="chip" aria-hidden="true">3</span><span class="section__title">Separação das abas</span></div>
+                    <div class="seg" id="seg" role="radiogroup" aria-label="Separação das abas">
+                      <span class="seg__pill" aria-hidden="true"></span>
+                      <button class="seg__btn" type="button" role="radio" aria-checked="false">Marca</button>
+                      <button class="seg__btn" type="button" role="radio" aria-checked="false">LNeg</button>
+                      <button class="seg__btn" type="button" role="radio" aria-checked="false">Fornecedor</button>
+                      <button class="seg__btn" type="button" role="radio" aria-checked="true">Não Separar</button>
+                    </div>
+                    <p class="hint">Documentos bloqueados (BlP/BIP = B) ficam sempre na aba ‘Bloqueios’, consolidados e em vermelho rubro.</p>
+                  </div>
+
+                  <div class="group">
+                    <div class="section"><span class="chip" aria-hidden="true">4</span><span class="section__title">Personalização</span></div>
+                    <button class="select" id="selectCor" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Cor do relatório">
+                      <span id="selectValue">Azul</span>
+                      <svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.4 1.8 6 6.2l4.6-4.4"/></svg>
+                    </button>
+                  </div>
+
+                  <div class="group">
+                    <div class="section"><span class="chip" aria-hidden="true">5</span><span class="section__title">Destino do arquivo final</span></div>
+                    <div class="row">
+                      <input class="field" id="entryDestino" type="text" placeholder="Selecione onde salvar..." autocomplete="off" aria-label="Destino do arquivo final" spellcheck="false">
+                      <button class="icon-field" id="btnDestino" type="button" aria-label="Selecionar pasta de destino" title="Selecionar pasta de destino">
+                        <svg viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4.4h6.6l2 2.3h7.4v11H1z"/></svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="spacer"></div>
+                  <div class="divider" role="presentation"></div>
+                  <div class="actions">
+                    <button class="btn btn--ghost" id="btnLimpar" type="button" style="min-width:130px">Limpar campos</button>
+                    <button class="btn btn--primary" id="btnGerar" type="button" style="min-width:152px">
+                      <svg viewBox="0 0 11 12" width="11" height="12" fill="currentColor" aria-hidden="true"><path d="M1.8 1l8.4 5-8.4 5z"/></svg>
+                      Gerar Excel
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- ── tela 2 · envio de e-mails ──────────────────────────── -->
+              <section class="page page--envio" id="pageEnvio" role="tabpanel" aria-label="Envio de e-mails" hidden>
+                <div class="page__body">
+                  <div class="section"><span class="chip" aria-hidden="true">1</span><span class="section__title">Planilha de contatos</span></div>
+                  <div class="row">
+                    <input class="field" id="entryContatos" type="text" placeholder="Transportadora · Fornecedor · E-mails (arquivo .xlsx)" autocomplete="off" aria-label="Planilha de contatos" spellcheck="false">
+                    <button class="icon-field" id="btnContatos" type="button" aria-label="Selecionar planilha de contatos" title="Selecionar planilha de contatos">
+                      <svg viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.4h12.2l4.8 4.6v14.6H3.5z"/><path d="M15.7 1.4v4.6h4.8"/><path d="M6.6 11.4h10.4M6.6 14.6h10.4M6.6 17.8h6.6"/></svg>
+                    </button>
+                  </div>
+                  <div class="gap-9"></div>
+
+                  <div class="section"><span class="chip" aria-hidden="true">2</span><span class="section__title">Pasta com os relatórios gerados</span></div>
+                  <div class="row">
+                    <input class="field" id="entryRelatorios" type="text" placeholder="Selecione a pasta..." autocomplete="off" aria-label="Pasta com os relatórios gerados" spellcheck="false">
+                    <button class="icon-field" id="btnRelatorios" type="button" aria-label="Selecionar pasta com os relatórios" title="Selecionar pasta com os relatórios">
+                      <svg viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4.4h6.6l2 2.3h7.4v11H1z"/></svg>
+                    </button>
+                  </div>
+                  <p class="hint">Um arquivo pode conter vários códigos de fornecedor, desde que todos sejam da mesma transportadora.</p>
+                  <div class="gap-8"></div>
+
+                  <div class="section"><span class="chip" aria-hidden="true">3</span><span class="section__title">Mensagem</span></div>
+                  <span class="caption">ASSUNTO</span>
+                  <input class="field" id="entryAssunto" type="text" autocomplete="off" aria-label="Assunto do e-mail" spellcheck="false">
+                  <div class="gap-8"></div>
+                  <div class="corpo-row">
+                    <span class="caption">CORPO</span>
+                    <span class="caption-hint">{fornecedor} → Transportadora (Nome Simples)</span>
+                    <div class="mini-actions">
+                      <button class="btn btn--ghost btn--mini" id="btnInserir" type="button" style="min-width:126px">Inserir {fornecedor}</button>
+                      <button class="btn btn--ghost btn--mini" id="btnRestaurar" type="button" style="min-width:82px">Restaurar</button>
+                    </div>
+                  </div>
+                  <textarea class="body-field" id="bodyCorpo" aria-label="Corpo do e-mail" spellcheck="false"></textarea>
+                  <div class="gap-12"></div>
+
+                  <div class="section"><span class="chip" aria-hidden="true">4</span><span class="section__title">E-mails em cópia (CC)</span></div>
+                  <span class="caption">E-MAILS EM CÓPIA</span>
+                  <input class="field" id="entryCopia" type="text" placeholder="ex.: equipe.pagamentos@empresa.com; auditoria@empresa.com" autocomplete="off" aria-label="E-mails em cópia" spellcheck="false">
+                  <p class="hint">Preenchimento manual. Estes endereços entram em cópia (CC) em todos os e-mails disparados.</p>
+                  <div class="gap-6"></div>
+                  <div class="divider" role="presentation"></div>
+                  <div class="gap-8"></div>
+                  <div class="envio-actions">
+                    <p class="hint" id="resumoEnvio">Pronto para preparar os envios.</p>
+                    <button class="btn btn--primary" id="btnPreparar" type="button" style="min-width:170px">
+                      <svg viewBox="0 0 13 11" width="13" height="11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1.4" width="11" height="8.2" rx="1.2"/><path d="M1 2.2 6.5 6 12 2.2"/></svg>
+                      Preparar envios
+                    </button>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <div class="status" id="status" data-state="idle" role="status" aria-live="polite">
+              <span class="status__dot" aria-hidden="true"></span>
+              <span class="status__text" id="statusText">Pronto para uso.</span>
+              <span class="status__spinner" id="statusSpinner" aria-hidden="true" hidden></span>
+            </div>
+          </div>
+
+          <!-- ── configurações ─────────────────────────────────────────── -->
+          <div class="layer" id="settingsLayer" hidden>
+            <div class="scrim"></div>
+            <div class="dialog dialog--settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+              <div class="settings-shell">
+                <div class="settings-head">
+                  <div class="settings-head__titles">
+                    <span class="eyebrow">PAGFLOW · AJUSTES</span>
+                    <span class="settings-title" id="settingsTitle">Configurações</span>
+                    <span class="settings-sub">Ajustes do aplicativo</span>
+                  </div>
+                  <button class="close-btn" id="settingsClose" type="button" aria-label="Fechar" title="Fechar" data-escape>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+                  </button>
+                </div>
+
+                <div class="tabs" role="tablist" aria-label="Seções das configurações">
+                  <button class="tab" type="button" role="tab" aria-selected="false">Geral</button>
+                  <button class="tab" type="button" role="tab" aria-selected="false">Aparência</button>
+                  <button class="tab" type="button" role="tab" aria-selected="false">Privacidade</button>
+                  <button class="tab" type="button" role="tab" aria-selected="true">Inserir código</button>
+                  <button class="tab" type="button" role="tab" aria-selected="false">Sobre</button>
+                </div>
+
+                <div class="pages">
+                  <!-- Geral -->
+                  <section class="settings-page settings-page--scroll" role="tabpanel" hidden>
+                    <div class="settings-page__head">
+                      <span class="eyebrow">PREFERÊNCIAS</span>
+                      <h2 class="page-title">Geral</h2>
+                      <p class="copy">Preferências básicas do aplicativo. Nada aqui altera o processamento dos relatórios.</p>
+                    </div>
+                    <div class="card card--geral">
+                      <div class="check-row">
+                        <span class="check-row__text">
+                          <span class="check-row__name">Animações</span>
+                          <span class="check-row__detail">As estrelas do tema escuro ficam estáticas.</span>
+                        </span>
+                        <button class="check" id="checkReduzir" type="button" role="checkbox" aria-checked="false">
+                          <span class="check__box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.6 6.3 4.5 9.1 10.4 2.8"/></svg></span>
+                          <span class="check__label">Reduzir animações</span>
+                        </button>
+                      </div>
+                      <div class="card__divider"></div>
+                      <span class="card__version">PagFlow Excel · versão 3.0</span>
+                    </div>
+                  </section>
+
+                  <!-- Aparência -->
+                  <section class="settings-page" role="tabpanel" hidden>
+                    <div class="settings-page__head settings-page__head--tight">
+                      <span class="eyebrow">APARÊNCIA</span>
+                      <h2 class="page-title">Temas</h2>
+                      <p class="copy">Escuro e claro são os temas principais. O GrupoSC é o par corporativo e fica fora desta réplica. Os temas secretos aparecem aqui só depois de desbloqueados por código.</p>
+                    </div>
+                    <div class="theme-grid" id="themeGrid"></div>
+                    <div class="aparencia-foot">
+                      <button class="btn btn--primary" id="btnRestaurarPadrao" type="button" style="min-width:230px" title="Voltar ao tema escuro original do PagFlow">Restaurar padrão PagFlow</button>
+                      <p class="hint">Devolve o visual original. Os temas desbloqueados continuam disponíveis.</p>
+                    </div>
+                  </section>
+
+                  <!-- Privacidade -->
+                  <section class="settings-page" role="tabpanel" hidden>
+                    <div class="settings-page__head settings-page__head--tight">
+                      <span class="eyebrow">LGPD · PRIVACIDADE</span>
+                      <h2 class="page-title">Nenhum dado sai do seu computador</h2>
+                      <p class="copy">O PagFlow é uma ferramenta de uso corporativo, mas foi desenhado para não coletar nem armazenar dados. Todo o processamento acontece na sua máquina — por isso cada controle é individual, do arquivo lido ao envio do e-mail.</p>
+                    </div>
+                    <div class="privacy-list">
+                      <div class="card privacy-card">
+                        <span class="privacy-card__label">SEM COLETA, SEM SERVIDORES</span>
+                        <p class="privacy-card__item"><b>Nenhum dado é enviado.</b> Arquivos FBL1N, REL_LOG, valores, nomes, relatórios e e-mails não são transmitidos ao desenvolvedor nem a terceiros.</p>
+                        <p class="privacy-card__item"><b>Sem conta e sem nuvem.</b> O app não tem login, banco de dados, telemetria ou qualquer serviço de analytics.</p>
+                        <p class="privacy-card__item"><b>Processamento 100% local.</b> A leitura dos extratos e a geração do .xlsx acontecem inteiramente no seu computador.</p>
+                      </div>
+                      <div class="card privacy-card">
+                        <span class="privacy-card__label">O QUE FICA SALVO, E ONDE</span>
+                        <p class="privacy-card__item"><b>Apenas preferências do app.</b> Tema escolhido, pasta padrão, contatos, assunto e corpo do e-mail são lembrados para a próxima abertura.</p>
+                        <p class="privacy-card__item"><b>No seu próprio perfil do Windows.</b> Essas preferências ficam gravadas localmente pelo QSettings e nunca são transmitidas.</p>
+                        <p class="privacy-card__item"><b>Você pode apagar quando quiser.</b> As preferências podem ser limpas ao remover os dados do aplicativo no Windows, sem afetar os relatórios já gerados.</p>
+                      </div>
+                      <div class="card privacy-card">
+                        <span class="privacy-card__label">CONTROLES INDIVIDUAIS</span>
+                        <p class="privacy-card__item"><b>Você escolhe as entradas.</b> Somente os arquivos que você abrir são lidos.</p>
+                        <p class="privacy-card__item"><b>Você revisa antes do envio.</b> Destinatários, cópia, assunto e mensagem passam pela sua conferência antes de qualquer e-mail sair.</p>
+                        <p class="privacy-card__item"><b>O envio é seu.</b> Os relatórios partem do seu próprio Outlook, não de um servidor do PagFlow.</p>
+                        <p class="privacy-card__item"><b>Nada é compartilhado.</b> Não há sincronização entre usuários, máquinas ou sessões: cada ambiente é independente.</p>
+                      </div>
+                      <p class="privacy-note">O PagFlow não mantém uma base de dados própria. Como todo o processamento é local, não existe um repositório central sob guarda do aplicativo para consulta, correção ou exclusão. Dúvidas sobre o tratamento de dados no ambiente corporativo devem ser direcionadas ao responsável de privacidade (DPO) da sua empresa. Esta aba é informativa e não substitui a política de privacidade corporativa.</p>
+                    </div>
+                  </section>
+
+                  <!-- Inserir código -->
+                  <section class="settings-page" role="tabpanel">
+                    <div class="code-columns">
+                      <div class="card code-card">
+                        <div class="code-card__head">
+                          <span class="badge-key" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="17" r="3.4"/><path d="M9.6 14.6 20.2 4M15.2 9l2.4 2.4M18 6.2l2.2 2.2"/></svg>
+                          </span>
+                          <div class="code-card__titles">
+                            <span class="eyebrow">ACESSO RESTRITO</span>
+                            <h2 class="code-title">Ativar um tema pelo código</h2>
+                          </div>
+                        </div>
+                        <p class="code-copy">Digite o nome de um tema para desbloqueá-lo e aplicá-lo agora. Os códigos não aparecem em nenhuma lista.</p>
+                        <span class="code-label">CÓDIGO DO TEMA</span>
+                        <div class="code-row">
+                          <input class="field" id="codeInput" type="text" placeholder="Digite o nome do tema" autocomplete="off" aria-label="Código do tema" spellcheck="false">
+                          <button class="btn btn--primary" id="btnAtivar" type="button" style="min-width:142px;height:36px">
+                            <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4" cy="8" r="2.2"/><path d="M5.6 6.4 10.4 1.6M8.2 3.8l1.6 1.6"/></svg>
+                            Ativar tema
+                          </button>
+                        </div>
+                        <div class="feedback" id="feedback" role="status" aria-live="polite" hidden></div>
+                        <div class="code-current">
+                          <span class="code-current__label">TEMA ATUAL</span>
+                          <span class="pill" id="pillCurrent">Escuro</span>
+                        </div>
+                      </div>
+                      <aside class="card aside-card">
+                        <span class="aside-title">COMO FUNCIONA</span>
+                        <p class="aside-item">•&nbsp; Maiúsculas, acentos e espaços são ignorados.</p>
+                        <p class="aside-item">•&nbsp; O tema fica salvo e volta na próxima abertura.</p>
+                        <p class="aside-item">•&nbsp; Os códigos não aparecem em nenhuma lista.</p>
+                        <p class="aside-item">•&nbsp; O par corporativo GrupoSC fica fora desta réplica.</p>
+                        <p class="aside-note">Feature quase secreta. Nenhum tema secreto é listado antes de ser ativado.</p>
+                      </aside>
+                    </div>
+                  </section>
+
+                  <!-- Sobre -->
+                  <section class="settings-page settings-page--scroll" role="tabpanel" hidden>
+                    <div class="settings-page__head">
+                      <span class="eyebrow">SOBRE</span>
+                      <h2 class="page-title">PagFlow Excel</h2>
+                      <p class="copy">Consolidação de pagamentos SAP. Lê extratos FBL1N e REL_LOG, gera o .xlsx formatado e envia os relatórios pelo Outlook.</p>
+                    </div>
+                    <div class="card about-card">
+                      <div class="about-row"><span class="hint">Versão</span><span class="hint" style="font-size:11px">3.0</span></div>
+                      <div class="about-row"><span class="hint">Feito por</span><span class="hint" style="font-size:11px">Gustavo Pinheiro</span></div>
+                      <div class="about-row"><span class="hint">Tecnologia</span><span class="hint" style="font-size:11px">PyQt6 · pandas · openpyxl</span></div>
+                      <div class="about-row"><span class="hint">Privacidade</span><span class="hint" style="font-size:11px">Sem coleta; detalhes na aba Privacidade</span></div>
+                    </div>
+                    <div class="about-foot">
+                      <button class="btn btn--ghost" id="btnEsquecer" type="button" style="min-width:250px">Esquecer temas desbloqueados</button>
+                      <p class="hint">Os temas secretos voltam a ficar ocultos. O tema atual volta ao escuro.</p>
+                    </div>
+                  </section>
+                </div>
+
+                <div class="settings-foot">
+                  <div class="settings-foot__divider"></div>
+                  <div class="settings-foot__row">
+                    <span class="settings-foot__note">As alterações são aplicadas na hora.</span>
+                    <span style="flex:1"></span>
+                    <button class="btn btn--ghost" id="settingsDone" type="button" style="min-width:108px">Fechar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── revisão de envio ──────────────────────────────────────── -->
+          <div class="layer" id="reviewLayer" hidden>
+            <div class="scrim"></div>
+            <div class="dialog dialog--confirm" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+              <div class="winbar">
+                <span>Confirmar envio dos relatórios</span>
+                <button class="winbar__close" id="reviewClose" type="button" aria-label="Fechar" data-escape>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+              </div>
+              <div class="confirm">
+                <span class="confirm__eyebrow">REVISÃO • DISPARO REAL</span>
+                <span class="confirm__title" id="reviewTitle">Confirme os e-mails antes de enviar</span>
+                <p class="confirm__subtitle">Cada linha é um arquivo do PagFlow relacionado à sua Transportadora na planilha de contatos. Ao confirmar, os e-mails marcados serão enviados imediatamente pelo Outlook Desktop, com o arquivo anexado. Bloqueios e documentos KT (CFD) entram automaticamente no corpo.</p>
+                <span class="confirm__question" id="reviewQuestion" aria-live="polite">Tem certeza que deseja enviar 0 e-mail(s)?</span>
+                <span class="confirm__stats" id="reviewStats"></span>
+                <span class="confirm__stats" id="reviewCopia" hidden></span>
+                <div class="confirm__selectall">
+                  <button class="check" id="reviewAll" type="button" role="checkbox" aria-checked="true">
+                    <span class="check__box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.6 6.3 4.5 9.1 10.4 2.8"/></svg></span>
+                    <span class="check__label">Selecionar todos</span>
+                  </button>
+                  <p class="hint">Inclui todos os grupos prontos; os grupos com pendência continuam bloqueados.</p>
+                </div>
+                <div class="table-wrap">
+                  <table class="confirm-table">
+                    <colgroup>
+                      <col style="width:40px"><col style="width:198px"><col style="width:86px"><col style="width:165px">
+                      <col style="width:138px"><col style="width:105px"><col style="width:81px"><col style="width:181px">
+                    </colgroup>
+                    <thead>
+                      <tr>
+                        <th class="cell--check" aria-label="Incluir"></th>
+                        <th>Arquivo</th>
+                        <th>Fornecedor</th>
+                        <th>Transportadora</th>
+                        <th>E-mails</th>
+                        <th class="cell--valor">Valor</th>
+                        <th>Situação</th>
+                        <th>Avisos</th>
+                      </tr>
+                    </thead>
+                    <tbody id="reviewTable"></tbody>
+                  </table>
+                </div>
+                <div class="confirm__foot">
+                  <span class="confirm__sel" id="reviewSelection" aria-live="polite"></span>
+                  <button class="btn btn--ghost" id="reviewCancel" type="button" style="min-width:110px" data-escape>Cancelar</button>
+                  <button class="btn btn--primary" id="reviewConfirm" type="button" style="min-width:180px">Confirmar envio</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── caixa de mensagem ─────────────────────────────────────── -->
+          <div class="layer" id="msgLayer" hidden>
+            <div class="scrim"></div>
+            <div class="dialog dialog--msg" role="alertdialog" aria-modal="true" aria-labelledby="msgTitle">
+              <span class="msg__title" id="msgTitle"></span>
+              <div class="msg__head">
+                <span class="msg__icon" id="msgIcon" aria-hidden="true"></span>
+                <p class="msg__text" id="msgText"></p>
+              </div>
+              <div class="msg__foot">
+                <button class="msg__btn msg__cancel" id="msgCancel" type="button" hidden>Não</button>
+                <button class="msg__btn" id="msgOk" type="button" data-autofocus>OK</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="rail" id="rail">
+    <div class="rail__col rail__col--themes">
+      <p class="rail__label">Temas do app</p>
+      <div class="rail__themes" id="railThemes" role="group" aria-label="Trocar o tema do PagFlow"></div>
+      <p class="rail__note">
+        Clique para trocar. O estado da tela permanece. O par corporativo <b>GrupoSC</b> ficou de fora, como no case.
+      </p>
+    </div>
+    <div class="rail__col rail__col--demo">
+      <p class="rail__label">Demonstração</p>
+      <div class="rail__actions">
+        <button class="dbtn" id="demoFill" type="button">Preencher exemplo</button>
+        <button class="dbtn" id="demoSettings" type="button">Configurações</button>
+        <button class="dbtn" id="demoReview" type="button">Revisão de envio</button>
+        <button class="dbtn" id="demoCodes" type="button">Ver códigos</button>
+      </div>
+      <div class="codes" id="codes" hidden>
+        <b>acai</b> · <b>graduation</b> · <b>ozzy</b> · <b>lana</b> · <b>vaporwave</b> · <b>alien</b><br>
+        <b>wolverine</b> · <b>flowerboy</b> · <b>natal</b> · <b>leila</b>
+      </div>
+      <p class="rail__note">
+        Simulação visual: nenhum arquivo é lido, gerado ou enviado. Nada de operacional funciona aqui.
+      </p>
+    </div>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
