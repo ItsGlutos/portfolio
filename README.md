@@ -108,7 +108,7 @@ python tools/mobile_audit.py --sections  # rolagem horizontal, alvos < 44 px e c
 
 Há dois destinos, com papéis diferentes — o passo a passo completo está em [`web/DEPLOY.md`](web/DEPLOY.md):
 
-- **GitHub Pages — prévia para visualização.** O workflow `.github/workflows/pages.yml` compila com `npm run build:pages` (basePath `/portifolio`, `noindex`, `.nojekyll`) e publica em <https://itsglutos.github.io/portifolio/>. Em **Settings → Pages → Source**, use **GitHub Actions**.
+- **GitHub Pages — prévia para visualização.** O workflow `.github/workflows/pages.yml` compila com `npm run build:pages` (basePath `/portfolio`, `noindex`, `.nojekyll`) e publica em <https://itsglutos.github.io/portfolio/>. Em **Settings → Pages → Source**, use **GitHub Actions**. Se o repositório for renomeado, a URL muda e o Pages **não** recompila sozinho: rode o workflow em **Actions → Run workflow** (detalhes em [`web/DEPLOY.md`](web/DEPLOY.md)).
 - **Vercel — site de verdade.** Importe o repositório com **Root Directory = `web`**; o Next.js é detectado e o `web/vercel.json` cuida de headers, cache e `trailingSlash`. Com domínio próprio, defina `NEXT_PUBLIC_SITE_URL` e refaça o deploy. Import de produção sai indexável; previews da Vercel saem `noindex`.
 
 ## Notas

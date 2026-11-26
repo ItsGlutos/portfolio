@@ -2,9 +2,9 @@
 
 Uso:
     python tools/serve_out.py 4300
-    python tools/serve_out.py 4301 --base /portifolio   # simula GitHub Pages
+    python tools/serve_out.py 4301 --base /portfolio   # simula GitHub Pages
 
-Com `--base`, o conteúdo de `web/out` responde em `http://127.0.0.1:4301/portifolio/`
+Com `--base`, o conteúdo de `web/out` responde em `http://127.0.0.1:4301/portfolio/`
 e a raiz redireciona para lá — é como o site aparece em Pages de projeto.
 """
 from __future__ import annotations

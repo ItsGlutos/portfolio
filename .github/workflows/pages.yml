@@ -1,8 +1,13 @@
 name: Prévia do portfólio no GitHub Pages
 
-# Publica a versão React (web/) em https://<usuario>.github.io/portifolio/.
+# Publica a versão React (web/) em https://<usuario>.github.io/<repo>/.
 # É uma prévia de leitura: o deploy de verdade vai para a Vercel (ver
 # web/DEPLOY.md). O build marca a página como noindex e não gera canonical.
+#
+# O basePath sai de GITHUB_REPOSITORY, então o build acompanha o nome atual do
+# repositório. Renomear o repositório muda a URL do Pages e NÃO dispara um novo
+# deploy: o site antigo fica no ar pedindo /<nome-antigo>/_next/... e aparece sem
+# estilo. Depois de renomear, rode este workflow em Actions → Run workflow.
 
 on:
   push:

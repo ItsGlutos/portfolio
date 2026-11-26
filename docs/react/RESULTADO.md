@@ -105,7 +105,7 @@ A réplica é uma janela 1280 × 960; a 390 px ela cai para 27% (medido:
 ### Deploy
 
 - **GitHub Pages (prévia).** `.github/workflows/pages.yml` + `npm run build:pages`
-  (`scripts/build-pages.mjs`): deriva `basePath` (`/portifolio`) e URL do
+  (`scripts/build-pages.mjs`): deriva `basePath` (`/portfolio`) e URL do
   repositório, marca o build como prévia (`noindex`, sem canonical, sitemap
   vazio) e gera `out/.nojekyll`.
 - **Vercel (produção).** Root Directory `web`; `web/vercel.json` com
@@ -124,7 +124,7 @@ A réplica é uma janela 1280 × 960; a 390 px ela cai para 27% (medido:
 - axe-core: 0 violações na home (1440 e 390), no PagFlow e no diálogo aberto.
 - `tools/mobile_audit.py`: sem rolagem horizontal em 360/390/430/768/844 × 390;
   nenhum alvo abaixo de 44 px nos viewports testados.
-- Build de Pages servido em `/portifolio/` com CSS, fontes, imagens, manifesto,
+- Build de Pages servido em `/portfolio/` com CSS, fontes, imagens, manifesto,
   `og.png`, 404 e `/pagflow/` respondendo sob o `basePath`; console limpo.
 - Altura da home: desktop idêntica (5832 px); mobile +90 px (nota e CTA maiores).
 

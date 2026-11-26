@@ -26,7 +26,7 @@ function normalizar(value: string | undefined): string | undefined {
   if (!raw || !/^https?:\/\//.test(raw)) return undefined;
 
   const clean = raw.replace(/\/+$/, "");
-  /* Quem colar a URL já com a subpasta não pode acabar com /portifolio/portifolio. */
+  /* Quem colar a URL já com a subpasta não pode acabar com /portfolio/portfolio. */
   return basePath && clean.endsWith(basePath) ? clean.slice(0, -basePath.length) : clean;
 }
 
@@ -56,7 +56,7 @@ export const isPreview = isPagesPreview || isVercelPreview;
 
 /**
  * Caminho absoluto do site, já com `basePath`.
- * `absoluteUrl("/")` → `https://dominio/` ou `https://usuario.github.io/portifolio/`.
+ * `absoluteUrl("/")` → `https://dominio/` ou `https://usuario.github.io/portfolio/`.
  */
 export function absoluteUrl(path = "/"): string {
   return `${siteUrl}${asset(path)}`;

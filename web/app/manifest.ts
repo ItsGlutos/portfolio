@@ -6,7 +6,7 @@ export const dynamic = "force-static";
 
 /**
  * `start_url`, `scope` e ícones precisam do `basePath`: no GitHub Pages o site
- * vive em /portifolio/ e um caminho absoluto na raiz sairia fora do app.
+ * vive em /portfolio/ e um caminho absoluto na raiz sairia fora do app.
  */
 export default function manifest(): MetadataRoute.Manifest {
   const scope = asset("/");

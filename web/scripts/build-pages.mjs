@@ -24,7 +24,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
    existem em todo workflow do Actions. Localmente, caem no padrão do projeto. */
 const [ownerFromEnv, repoFromEnv] = (process.env.GITHUB_REPOSITORY ?? "").split("/");
 const owner = (process.env.GITHUB_REPOSITORY_OWNER || ownerFromEnv || "ItsGlutos").toLowerCase();
-const repo = repoFromEnv || "portifolio";
+const repo = repoFromEnv || "portfolio";
 
 /* Repositório <usuario>.github.io é site de usuário: mora na raiz. */
 const isUserSite = repo.toLowerCase().endsWith(".github.io");

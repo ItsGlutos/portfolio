@@ -9,7 +9,7 @@ Dois destinos, com papéis diferentes:
 
 | Destino | Papel | Indexação | Endereço |
 | --- | --- | --- | --- |
-| **GitHub Pages** | prévia para visualização | `noindex` | `https://<usuario>.github.io/portifolio/` |
+| **GitHub Pages** | prévia para visualização | `noindex` | `https://<usuario>.github.io/portfolio/` |
 | **Vercel** | site de verdade | indexável | domínio do projeto ou domínio próprio |
 
 ---
@@ -19,7 +19,7 @@ Dois destinos, com papéis diferentes:
 | Variável | Para quê | Exemplo |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | origem do site (canonical, Open Graph, sitemap). Sem caminho e sem barra final. | `https://gutoexplorer.com` |
-| `NEXT_PUBLIC_BASE_PATH` | subpasta em que o site é publicado (Pages de projeto) | `/portifolio` |
+| `NEXT_PUBLIC_BASE_PATH` | subpasta em que o site é publicado (Pages de projeto) | `/portfolio` |
 | `NEXT_PUBLIC_DEPLOY_TARGET` | `pages` marca o build como prévia: `noindex`, sem canonical, sitemap vazio | `pages` |
 
 - **Vercel:** nenhuma variável é obrigatória. Em produção, o build usa
@@ -36,11 +36,18 @@ Dois destinos, com papéis diferentes:
 1. No GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 2. Faça push em `master` (o workflow roda quando `web/**` muda) ou dispare
    **Actions → Prévia do portfólio no GitHub Pages → Run workflow**.
-3. O site aparece em `https://<usuario>.github.io/portifolio/`.
+3. O site aparece em `https://<usuario>.github.io/portfolio/`.
+
+> **Renomeou o repositório?** A URL do Pages muda junto (`/<nome-novo>/`) e o
+> GitHub **não** recompila sozinho: o artefato antigo continua no ar pedindo
+> `/<nome-antigo>/_next/...`, que passa a dar 404 — a página abre sem CSS e sem
+> JavaScript. Depois de renomear, rode o workflow em **Actions → Prévia do
+> portfólio no GitHub Pages → Run workflow**. O `basePath` é derivado de
+> `GITHUB_REPOSITORY`, então o build novo já sai com o nome certo.
 
 O workflow (`.github/workflows/pages.yml`) roda `npm run build:pages`, que:
 
-- deriva `basePath` (`/portifolio`) e a URL do Pages a partir do repositório;
+- deriva `basePath` (`/portfolio`) e a URL do Pages a partir do repositório;
 - define `NEXT_PUBLIC_DEPLOY_TARGET=pages` (prévia, sem indexação);
 - gera `out/.nojekyll`, para o Pages não processar a pasta `_next/`;
 - publica `web/out` como artefato (o Pages serve os arquivos como estão).
@@ -49,13 +56,13 @@ Para conferir o build de Pages localmente:
 
 ```bash
 cd web
-npm run build:pages          # gera out/ com /portifolio como basePath
+npm run build:pages          # gera out/ com /portfolio como basePath
 cd ..
-python tools/serve_out.py 4301 --base /portifolio
-# abra http://127.0.0.1:4301/portifolio/
+python tools/serve_out.py 4301 --base /portfolio
+# abra http://127.0.0.1:4301/portfolio/
 ```
 
-> O `basePath` é o que faz `/portifolio/_next/...` e `/portifolio/pagflow/...`
+> O `basePath` é o que faz `/portfolio/_next/...` e `/portfolio/pagflow/...`
 > resolverem. Sem ele, a prévia chega sem CSS — é o erro mais comum em Pages de
 > projeto.
 

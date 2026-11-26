@@ -136,7 +136,7 @@ a passo completo está em [`DEPLOY.md`](DEPLOY.md):
 | **Vercel** | site de verdade (indexável) | importar o repo com **Root Directory = `web`** |
 
 ```bash
-# prévia do Pages, local: gera out/ com basePath /portifolio e noindex
+# prévia do Pages, local: gera out/ com basePath /portfolio e noindex
 npm run build:pages
 # site de verdade
 NEXT_PUBLIC_SITE_URL=https://gutoexplorer.com npm run build
