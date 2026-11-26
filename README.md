@@ -104,6 +104,12 @@ python tools/vitals_next.py  # FCP, LCP, CLS, TBT e peso transferido
 python tools/mobile_audit.py --sections  # rolagem horizontal, alvos < 44 px e capturas
 ```
 
+Para conferir o deploy publicado (CSS, fontes, canvas e console limpos):
+
+```bash
+python tools/probe_pages_live.py https://itsglutos.github.io/portfolio/
+```
+
 ## Publicar
 
 Há dois destinos, com papéis diferentes — o passo a passo completo está em [`web/DEPLOY.md`](web/DEPLOY.md):
