@@ -1888,6 +1888,7 @@
   });
 
   const ENVIO_ASSUNTO = "{fornecedor} — Relatório de pagamento";
+  // Texto genérico de demonstração: não menciona empresa, área ou time real.
   const ENVIO_CORPO = `Olá equipe {fornecedor}, tudo bem?
 
 Segue em anexo o relatório de pagamento referente ao último pagamento realizado.
