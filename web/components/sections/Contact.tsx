@@ -1,11 +1,12 @@
 import { contactCta } from "@/content/profile";
 import { cn } from "@/lib/cn";
-import { ArrowUpRight, MailIcon } from "@/components/ui/icons";
+import { ArrowUpRight, GitHubMark, MailIcon } from "@/components/ui/icons";
 import { MagneticLink } from "@/components/ui/MagneticLink";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 
 const icons = {
   mail: MailIcon,
+  github: GitHubMark,
   "arrow-up-right": ArrowUpRight,
 } as const;
 

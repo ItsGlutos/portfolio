@@ -90,6 +90,13 @@ export const contactCta = [
     external: false,
   },
   {
+    label: "GitHub",
+    href: socials.github.href,
+    icon: "github",
+    variant: "ghost" as const,
+    external: true,
+  },
+  {
     label: "LinkedIn",
     href: socials.linkedin.href,
     icon: "arrow-up-right",
