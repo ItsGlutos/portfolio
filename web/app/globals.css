@@ -489,17 +489,44 @@ button {
   inset: 0 0 auto;
   z-index: 60;
   height: var(--header-h);
-  border-bottom: 1px solid transparent;
-  transition: background-color var(--dur-mid) linear,
-    border-color var(--dur-mid) linear, backdrop-filter var(--dur-mid) linear;
 }
 
-.site-header.is-scrolled,
-.site-header.is-menu-open {
-  background: rgba(9, 21, 34, 0.76);
-  border-bottom-color: var(--border-soft);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
+/* A barra é o vidro; o header só ocupa o espaço e deixa o conteúdo rolar
+   atrás. Nada de background/backdrop-filter aqui: o glisse precisa do
+   conteúdo real como origem da refração. */
+.header__shell {
+  display: flex;
+  height: 100%;
+  padding-block: var(--header-bar-gap, 8px);
+}
+
+.header__glass {
+  --lg-glass: rgba(20, 36, 56, 0.46);
+  --lg-glass-active: rgba(34, 56, 82, 0.5);
+  --lg-blur: 2px;
+  --lg-glass-bend: 0.9;
+  --lg-glass-dispersion: 0.8;
+  --lg-rim-shine: 0.3;
+  width: 100%;
+  height: 100%;
+  border-radius: 24px;
+}
+
+/* Antes da hidratação a folha do glisse ainda não foi injetada: uma barra
+   sólida evita o header invisível sobre o conteúdo restaurado no reload. */
+html:not([data-hydrated]) .header__glass {
+  background: rgba(9, 21, 34, 0.72);
+  box-shadow: inset 0 0 0 1px var(--border-soft);
+}
+
+/* Ao rolar, só a sombra e o rim crescem: o vidro nunca vira barra opaca. */
+.site-header.is-scrolled .header__glass {
+  --lg-rim-shine: 0.4;
+  --lg-drop: rgba(2, 8, 18, 0.5);
+}
+
+.site-header.is-menu-open .header__glass {
+  --lg-glass: rgba(12, 24, 40, 0.86);
 }
 
 .header__inner {
@@ -508,6 +535,21 @@ button {
   justify-content: space-between;
   gap: 24px;
   height: 100%;
+  padding-inline: 16px 14px;
+  text-shadow: 0 1px 10px rgba(4, 12, 22, 0.75);
+}
+
+@media (max-width: 780px) {
+  .header__glass {
+    border-radius: 22px;
+  }
+}
+
+/* Paisagem: o header cai para 56 px e a barra precisa caber os alvos de 44 px. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .header__shell {
+    padding-block: var(--header-bar-gap, 4px);
+  }
 }
 
 .brand {
@@ -3514,6 +3556,7 @@ button {
   /* O cabeçalho fixo absorve o recorte superior; quem mede a altura dele
      (hero, menu, scroll-margin das âncoras) acompanha sem mudar de cálculo. */
   --header-h: calc(76px + var(--safe-top));
+  --header-bar-gap: 8px;
 }
 
 .site-header {
@@ -3991,7 +4034,7 @@ body.no-scroll {
    painel. Auto-altura não servia: o rodapé da página aparecia atrás. */
 @media (max-width: 900px) {
   .mobile-nav {
-    inset: var(--header-h) 0 0;
+    inset: calc(var(--header-h) - var(--header-bar-gap, 8px)) 0 0;
     max-height: none;
   }
 
@@ -4027,6 +4070,7 @@ body.no-scroll {
 @media (orientation: landscape) and (max-height: 520px) {
   :root {
     --header-h: calc(56px + var(--safe-top));
+    --header-bar-gap: 4px;
   }
 
   .hero {

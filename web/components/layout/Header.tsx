@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Glass } from "glisse";
 import { brand, nav, socials } from "@/content/profile";
 import { asset } from "@/lib/asset";
 import { cn } from "@/lib/cn";
@@ -112,85 +113,93 @@ export function Header() {
   return (
     <>
       <header className={cn("site-header", scrolled && "is-scrolled", open && "is-menu-open")}>
-        <div className="container header__inner">
-          <a className="brand" href="#inicio" aria-label={`${brand.word}${brand.wordAccent} — voltar ao início`}>
-            <img
-              className="brand__tile"
-              src={asset("/assets/brand/guto-logo.svg")}
-              alt=""
-              width={36}
-              height={36}
-            />
-            <span className="brand__word">
-              {brand.word}
-              <span>{brand.wordAccent}</span>
-            </span>
-            <span className="brand__dot" aria-hidden="true" />
-          </a>
-
-          <nav className="nav" aria-label="Navegação principal">
-            {nav.map((item) => (
+        <div className="container header__shell">
+          <Glass className="header__glass" data-theme="dark">
+            <div className="header__inner">
               <a
-                key={item.href}
-                className="nav__link"
-                href={item.href}
-                aria-current={active === item.href ? "true" : undefined}
+                className="brand"
+                href="#inicio"
+                aria-label={`${brand.word}${brand.wordAccent} — voltar ao início`}
               >
-                {item.label}
+                <img
+                  className="brand__tile"
+                  src={asset("/assets/brand/guto-logo.svg")}
+                  alt=""
+                  width={36}
+                  height={36}
+                />
+                <span className="brand__word">
+                  {brand.word}
+                  <span>{brand.wordAccent}</span>
+                </span>
+                <span className="brand__dot" aria-hidden="true" />
               </a>
-            ))}
-          </nav>
 
-          <div className="header__actions">
-            <span className="status">
-              <span className="status__dot" aria-hidden="true" />
-              Disponível
-            </span>
+              <nav className="nav" aria-label="Navegação principal">
+                {nav.map((item) => (
+                  <a
+                    key={item.href}
+                    className="nav__link"
+                    href={item.href}
+                    aria-current={active === item.href ? "true" : undefined}
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </nav>
 
-            <Magnet
-              wrapperClassName="header__magnet"
-              padding={80}
-              magnetStrength={2.6}
-              maxOffset={6}
-              spring={{ stiffness: 200, damping: 18 }}
-            >
-              <StarBorder
-                as="a"
-                className="btn btn--primary header__cta"
-                href="#contato"
-                radius={12}
-                thickness={1}
-                color="#d8f5ff"
-                trailColor="#55ceff"
-                duration={4.2}
-                trailLength={0.28}
-                stars={1}
-                glow={0.55}
-                hover="reveal"
-                sparkle
-                theme="dark"
-                backgroundColor="linear-gradient(180deg, #2c77c6, #23629f)"
-                textColor="#ffffff"
-                borderColor="rgba(255, 255, 255, 0.18)"
-              >
-                Vamos conversar
-                <ArrowUpRight />
-              </StarBorder>
-            </Magnet>
+              <div className="header__actions">
+                <span className="status">
+                  <span className="status__dot" aria-hidden="true" />
+                  Disponível
+                </span>
 
-            <button
-              ref={toggleRef}
-              className="icon-btn menu-toggle"
-              type="button"
-              aria-expanded={open}
-              aria-controls="mobile-nav"
-              aria-label={open ? "Fechar menu" : "Abrir menu"}
-              onClick={() => setOpen((value) => !value)}
-            >
-              <MenuIcon className="icon-menu" />
-              <CloseIcon className="icon-close" />
-            </button>
-          </div>
+                <Magnet
+                  wrapperClassName="header__magnet"
+                  padding={80}
+                  magnetStrength={2.6}
+                  maxOffset={6}
+                  spring={{ stiffness: 200, damping: 18 }}
+                >
+                  <StarBorder
+                    as="a"
+                    className="btn btn--primary header__cta"
+                    href="#contato"
+                    radius={12}
+                    thickness={1}
+                    color="#d8f5ff"
+                    trailColor="#55ceff"
+                    duration={4.2}
+                    trailLength={0.28}
+                    stars={1}
+                    glow={0.55}
+                    hover="reveal"
+                    sparkle
+                    theme="dark"
+                    backgroundColor="linear-gradient(180deg, #2c77c6, #23629f)"
+                    textColor="#ffffff"
+                    borderColor="rgba(255, 255, 255, 0.18)"
+                  >
+                    Vamos conversar
+                    <ArrowUpRight />
+                  </StarBorder>
+                </Magnet>
+
+                <button
+                  ref={toggleRef}
+                  className="icon-btn menu-toggle"
+                  type="button"
+                  aria-expanded={open}
+                  aria-controls="mobile-nav"
+                  aria-label={open ? "Fechar menu" : "Abrir menu"}
+                  onClick={() => setOpen((value) => !value)}
+                >
+                  <MenuIcon className="icon-menu" />
+                  <CloseIcon className="icon-close" />
+                </button>
+              </div>
+            </div>
+          </Glass>
         </div>
       </header>
 
