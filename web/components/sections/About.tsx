@@ -110,6 +110,33 @@ export function About() {
             </div>
           </div>
         </div>
+
+        <div className="about__notes">
+          <section className="about__note" aria-labelledby="sobre-lgpd-title">
+            <p className="about__note-eyebrow">Privacidade e LGPD</p>
+            <h3 id="sobre-lgpd-title">Dado pessoal é responsabilidade.</h3>
+            <p>
+              Antes de automatizar, pergunto quais dados são realmente necessários,
+              por quanto tempo ficam e quem pode acessá-los. Na prática, isso significa
+              coletar o mínimo, anonimizar o que não exige identificação e manter dado
+              pessoal fora de relatórios por conveniência. Respeitar a LGPD é o que
+              sustenta a confiança de quem cede a informação — e confiança também é
+              parte do resultado.
+            </p>
+          </section>
+
+          <section className="about__note" aria-labelledby="sobre-acessibilidade-title">
+            <p className="about__note-eyebrow">Acessibilidade e acesso</p>
+            <h3 id="sobre-acessibilidade-title">WCAG é o piso. UX é o caminho.</h3>
+            <p>
+              Uma solução só gera valor quando alcança quem precisa usá-la. Trato a
+              WCAG como piso técnico — contraste, navegação por teclado, foco visível,
+              texto alternativo — e a UX como a forma de tirar o atrito de quem está do
+              outro lado. Aprendi isso ao levar Power Query para uma equipe inteira: o
+              obstáculo não era a ferramenta, era a distância entre ela e as pessoas.
+            </p>
+          </section>
+        </div>
       </div>
     </section>
   );
