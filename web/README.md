@@ -25,13 +25,13 @@ npm run lint         # oxlint
 
 - **Conteúdo tipado.** Projetos, contatos, fatos e ferramentas vivem em `content/`, com tipos discriminados. Os contadores do filtro (`05/03/02`) passaram a ser derivados do array — não existe mais número digitado à mão que possa divergir dos cartões.
 - **Duas leituras do PagFlow.** O cartão em destaque alterna entre a explicação **gerencial** (padrão, para recrutadores e público não técnico) e a **técnica**, trocando também as tags. A troca usa abas ARIA com setas/Home/End, lembra a escolha em `localStorage` e mantém os dois textos no HTML; os painéis dividem a mesma célula de grid, então a altura do cartão não pula.
-- **Componentes com estado no React.** Filtro, menu, céu, leituras do PagFlow e aviso mobile são componentes/hooks; o `site.js` global de 295 linhas não existe mais.
+- **Componentes com estado no React.** Filtro, menu, céu, leituras do PagFlow, inclinação do retrato e aviso mobile são componentes/hooks; o `site.js` global de 295 linhas não existe mais.
 - **Estrela cadente.** O céu ganhou uma passagem rara: um dos ✦ se desgarra, atravessa o céu em ~0,7 s e some. A frequência é controlada em `lib/starfield.ts` (`METEOR_FIRST`, `METEOR_GAP`, `METEOR_PAIR_CHANCE`): a primeira vem depois de 8–13 s, as seguintes esperam 34–76 s, e em 18% das vezes uma segunda passa logo atrás. Com reduced motion, nenhuma passa.
 - **Céu em Canvas isolado.** `lib/starfield.ts` é lógica pura (semente fixa, 25 fps, constelação); `SkyCanvas` só liga ao ciclo de vida. Dá para testar e trocar por WebGL sem tocar no resto. O céu continua a 25 fps; só a cadente sobe para 60 fps enquanto atravessa, para o rastro não picotar.
 - **Fontes de verdade.** Space Grotesk e JetBrains Mono em WOFF2 com subset latino: **432 KB → 86 KB** no total.
 - **SVGO no build.** Marca e ícone do PagFlow caíram de 138 KB para 48 KB.
 - **SEO nativo.** `metadata` por rota, `canonical`, Open Graph/Twitter, JSON-LD (`Person` + `WebSite`), `sitemap.xml`, `robots.txt`, `manifest` e imagem social 1200×630 gerada no build (`app/opengraph-image.tsx`).
-- **Rolagem suave.** Lenis entra por `import()` dinâmico e não roda com `prefers-reduced-motion` nem em telas de toque. O filtro usa a View Transitions API nativa, com fallback instantâneo.
+- **Rolagem suave.** Lenis entra por `import()` dinâmico e não roda com `prefers-reduced-motion` nem em telas de toque. A inclinação do retrato também respeita reduced motion e ignora o toque. O filtro usa a View Transitions API nativa, com fallback instantâneo.
 - **Acessibilidade melhor que a anterior.** `aside` deixou de ser landmark aninhado, conteúdo novo do filtro é sempre revelado (inclusive em reduced motion), e o e2e cobre foco/inert/Esc.
 
 ### A estrela cadente
@@ -53,7 +53,7 @@ components/
   layout/               Header (+ menu mobile), Footer, ScrollProgress
   sections/             Hero, About, Projects, Contact
   projects/             ProjectsBrowser (filtro), ProjectCard, ProjectArt, PagflowViews (visões), PagflowCta (aviso mobile)
-  ui/                   ícones
+  ui/                   ícones, PortraitTilt (inclinação do retrato)
   sky/                  SkyCanvas · BatConstellation (divisor)
   motion/               MotionRoot (Lenis), RevealRoot (revelação)
 content/                profile.ts · projects.ts  (fonte única; inclui o aviso do PagFlow)

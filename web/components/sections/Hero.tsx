@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { brand, heroMeta } from "@/content/profile";
 import { asset } from "@/lib/asset";
 import { ArrowDown, ArrowUpRight } from "@/components/ui/icons";
+import { PortraitTilt } from "@/components/ui/PortraitTilt";
 
 /**
  * O hero entra animado, mas **sem esperar hidratação**: a entrada usa
@@ -65,7 +66,8 @@ export function Hero() {
           </div>
 
           <div className="hero__tilt">
-            <figure className="portrait" id="portrait">
+            <PortraitTilt>
+              <figure className="portrait" id="portrait">
               <span className="portrait__ticks" aria-hidden="true">
                 <i />
                 <i />
@@ -94,6 +96,7 @@ export function Hero() {
                 <em>Portfólio / {brand.year}</em>
               </figcaption>
             </figure>
+            </PortraitTilt>
           </div>
         </div>
       </div>

@@ -87,7 +87,7 @@ A réplica é uma janela de desktop (1280 × 960). Em tela pequena ela cai para 
 ## Acessibilidade e desempenho
 
 - Confiro o contraste de texto contra os fundos do tema e mantenho foco visível em todos os controles.
-- `prefers-reduced-motion`: conteúdo sem animação de entrada, estrela cadente e cintilação desligados; a constelação aparece desenhada e parada.
+- `prefers-reduced-motion`: conteúdo sem animação de entrada, inclinação do retrato, estrela cadente e cintilação desligados; a constelação aparece desenhada e parada.
 - Alvos de toque de 44 px; o menu mobile fecha com `Esc`, prende o foco no painel e devolve a rolagem exata no iOS.
 - Céu com semente fixa (`20261104`), 25 fps, pausado com a aba oculta, sem dependências externas.
 - Lenis entra por `import()` dinâmico e não roda com reduced motion nem em telas de toque.

@@ -820,6 +820,7 @@ html:not([data-hydrated]) .header__glass {
   z-index: 2;
   width: 100%;
   max-width: 440px;
+  perspective: 1100px;
 }
 
 .orbit {
@@ -871,6 +872,8 @@ html:not([data-hydrated]) .header__glass {
   border-radius: var(--r-window);
   background: var(--surface);
   box-shadow: var(--shadow-float);
+  transform-style: preserve-3d;
+  transition: transform 180ms var(--ease);
 }
 
 .portrait__top,
@@ -2592,6 +2595,10 @@ html:not([data-hydrated]) .header__glass {
   .hero__title .line > span {
     animation: none !important;
     transform: none !important;
+  }
+
+  .portrait {
+    transition: none;
   }
 
   [data-reveal].is-pending {
