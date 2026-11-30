@@ -15,8 +15,8 @@ export function Footer() {
                 className="brand__tile"
                 src={asset("/assets/brand/guto-logo.svg")}
                 alt=""
-                width={36}
-                height={36}
+                width={32}
+                height={32}
               />
               <span className="brand__word">
                 {brand.word}
@@ -53,13 +53,13 @@ export function Footer() {
               </a>
             ))}
             <a href={`mailto:${brand.email}`}>E-mail</a>
-            <a href="#inicio">Voltar ao topo ↑</a>
+            <a href="#inicio">Voltar ao topo</a>
           </div>
         </div>
 
         <div className="footer__status">
           <span>
-            <span className="dot dot--success" aria-hidden="true" /> Pronto · portfólio v2.0
+            <span className="dot dot--success" aria-hidden="true" /> Portfólio v2.0
           </span>
           <span>
             © {year} {brand.word}

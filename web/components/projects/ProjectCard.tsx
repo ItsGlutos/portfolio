@@ -1,4 +1,4 @@
-import type { CSSProperties, PointerEvent } from "react";
+import type { CSSProperties } from "react";
 import type { Project } from "@/content/projects";
 import { padIndex } from "@/content/projects";
 import { asset } from "@/lib/asset";
@@ -17,14 +17,6 @@ type ProjectCardProps = {
   number: number;
   delay: number;
 };
-
-/** Spotlight: a luz do cartão acompanha o ponteiro via CSS vars. */
-function handleSpotlight(event: PointerEvent<HTMLElement>) {
-  const element = event.currentTarget;
-  const rect = element.getBoundingClientRect();
-  element.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-  element.style.setProperty("--my", `${event.clientY - rect.top}px`);
-}
 
 function cardStyle(number: number): CSSProperties {
   return {
@@ -55,7 +47,6 @@ export function ProjectCard({ project, number, delay }: ProjectCardProps) {
         data-category={project.categories.join(" ")}
         data-reveal=""
         style={style}
-        onPointerMove={handleSpotlight}
       >
         <div className="project__thumb project__thumb--icon">
           <span className="project__index">{padIndex(number)}</span>
@@ -74,7 +65,6 @@ export function ProjectCard({ project, number, delay }: ProjectCardProps) {
         </div>
 
         <div className="project__body">
-          <p className="project__kicker">{project.kicker}</p>
           <h3>{project.title}</h3>
           <PagflowViews views={project.views} />
           <PagflowCta href={project.cta.href} label={project.cta.label} />
@@ -94,7 +84,6 @@ export function ProjectCard({ project, number, delay }: ProjectCardProps) {
         data-category={project.categories.join(" ")}
         data-reveal=""
         style={style}
-        onPointerMove={handleSpotlight}
       >
         <div className="project__rail">
           <span className="project__index">{padIndex(number)}</span>
@@ -102,7 +91,6 @@ export function ProjectCard({ project, number, delay }: ProjectCardProps) {
         </div>
 
         <div className="project__body">
-          <p className="project__kicker">{project.kicker}</p>
           <h3>{project.title}</h3>
           <p className="project__desc">{project.description}</p>
           <Tags tags={project.tags} />
@@ -136,7 +124,6 @@ export function ProjectCard({ project, number, delay }: ProjectCardProps) {
       data-category={project.categories.join(" ")}
       data-reveal=""
       style={style}
-      onPointerMove={handleSpotlight}
     >
       <div className="project__thumb">
         <span className="project__index">{padIndex(number)}</span>
@@ -148,7 +135,6 @@ export function ProjectCard({ project, number, delay }: ProjectCardProps) {
       </div>
 
       <div className="project__body">
-        <p className="project__kicker">{project.kicker}</p>
         <h3>{project.title}</h3>
         <p className="project__desc">{project.description}</p>
         <Tags tags={project.tags} />

@@ -41,24 +41,20 @@ export const facts: Fact[] = [
 ];
 
 export type Pillar = {
-  icon: "sheet" | "code" | "cube";
   title: string;
   body: string;
 };
 
 export const pillars: Pillar[] = [
   {
-    icon: "sheet",
     title: "Análise",
     body: "Investigar o que está por trás do indicador — contexto, causas e limites — antes de transformar um número em conclusão.",
   },
   {
-    icon: "code",
     title: "Automação",
     body: "Reduzir etapas manuais e devolver tempo para análise, aprendizado e decisão. Tecnologia como meio, não como fim.",
   },
   {
-    icon: "cube",
     title: "Pessoas",
     body: "Empatia e transparência como critério de projeto: quem usa precisa entender o que a ferramenta faz e confiar no que acontece com seus dados.",
   },
@@ -75,11 +71,7 @@ export const toolbox = [
   "LGPD",
 ] as const;
 
-export const heroMeta = [
-  { icon: "chart", label: "Análise de dados" },
-  { icon: "bars", label: "Power BI" },
-  { icon: "cube", label: "Automação" },
-] as const;
+export const heroMeta = ["Análise de dados", "Power BI", "Automação"] as const;
 
 export const contactCta = [
   {

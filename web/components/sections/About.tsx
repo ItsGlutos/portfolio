@@ -1,20 +1,11 @@
 import type { CSSProperties } from "react";
 import { facts, pillars, toolbox } from "@/content/profile";
-import { CodeIcon, CubeIcon, SheetIcon } from "@/components/ui/icons";
-import { SectionLabel } from "@/components/ui/SectionLabel";
-
-const pillarIcons = {
-  sheet: SheetIcon,
-  code: CodeIcon,
-  cube: CubeIcon,
-} as const;
 
 export function About() {
   return (
     <section className="section" id="sobre" aria-labelledby="sobre-title">
       <div className="container">
         <div className="section-head" data-reveal>
-          <SectionLabel num="01">Sobre</SectionLabel>
           <h2 id="sobre-title">
             Dados com contexto.
             <br />
@@ -32,7 +23,7 @@ export function About() {
             <blockquote className="pullquote">
               “Trabalho com dados para compreender problemas, melhorar processos e apoiar
               decisões. A tecnologia é o meio; as pessoas são o motivo.”
-              <cite>— síntese de trabalho</cite>
+              <cite>Síntese de trabalho</cite>
             </blockquote>
 
             <dl className="facts">
@@ -82,20 +73,12 @@ export function About() {
             </p>
 
             <ul className="pillars">
-              {pillars.map((pillar) => {
-                const Icon = pillarIcons[pillar.icon];
-                return (
-                  <li className="pillar" key={pillar.title}>
-                    <span className="pillar__icon" aria-hidden="true">
-                      <Icon />
-                    </span>
-                    <div>
-                      <h3>{pillar.title}</h3>
-                      <p>{pillar.body}</p>
-                    </div>
-                  </li>
-                );
-              })}
+              {pillars.map((pillar) => (
+                <li className="pillar" key={pillar.title}>
+                  <h3>{pillar.title}</h3>
+                  <p>{pillar.body}</p>
+                </li>
+              ))}
             </ul>
 
             <div className="toolbox">
@@ -103,7 +86,7 @@ export function About() {
               <ul className="toolbox__list">
                 {toolbox.map((tool) => (
                   <li key={tool}>
-                    <span className="tag tag--mono">{tool}</span>
+                    <span className="tag">{tool}</span>
                   </li>
                 ))}
               </ul>
@@ -113,7 +96,6 @@ export function About() {
 
         <div className="about__notes">
           <section className="about__note" aria-labelledby="sobre-lgpd-title">
-            <p className="about__note-eyebrow">Privacidade e LGPD</p>
             <h3 id="sobre-lgpd-title">Dado pessoal é responsabilidade.</h3>
             <p>
               Antes de automatizar, pergunto quais dados são realmente necessários,
@@ -126,7 +108,6 @@ export function About() {
           </section>
 
           <section className="about__note" aria-labelledby="sobre-acessibilidade-title">
-            <p className="about__note-eyebrow">Acessibilidade e acesso</p>
             <h3 id="sobre-acessibilidade-title">WCAG é o piso. UX é o caminho.</h3>
             <p>
               Uma solução só gera valor quando alcança quem precisa usá-la. Trato a

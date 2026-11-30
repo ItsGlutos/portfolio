@@ -25,26 +25,18 @@ npm run lint         # oxlint
 
 - **Conteúdo tipado.** Projetos, contatos, fatos e ferramentas vivem em `content/`, com tipos discriminados. Os contadores do filtro (`05/03/02`) passaram a ser derivados do array — não existe mais número digitado à mão que possa divergir dos cartões.
 - **Duas leituras do PagFlow.** O cartão em destaque alterna entre a explicação **gerencial** (padrão, para recrutadores e público não técnico) e a **técnica**, trocando também as tags. A troca usa abas ARIA com setas/Home/End, lembra a escolha em `localStorage` e mantém os dois textos no HTML; os painéis dividem a mesma célula de grid, então a altura do cartão não pula.
-- **Componentes com estado no React.** Filtro, menu, céu, ímã, tilt e spotlight são componentes/hooks; o `site.js` global de 295 linhas não existe mais.
-- **React Bits no que se move.** O ímã dos CTAs é o **Magnet** oficial (física de mola, `maxOffset`, respeito a toque e reduced motion) e o CTA do header usa **StarBorder** com `hover="reveal"`: em repouso o contorno fica limpo, a estrela só percorre a borda quando o ponteiro chega perto. Os dois foram copiados como código-fonte (variantes TS sem Tailwind), sem dependência nova.
+- **Componentes com estado no React.** Filtro, menu, céu, leituras do PagFlow e aviso mobile são componentes/hooks; o `site.js` global de 295 linhas não existe mais.
 - **Estrela cadente.** O céu ganhou uma passagem rara: um dos ✦ se desgarra, atravessa o céu em ~0,7 s e some. A frequência é controlada em `lib/starfield.ts` (`METEOR_FIRST`, `METEOR_GAP`, `METEOR_PAIR_CHANCE`): a primeira vem depois de 8–13 s, as seguintes esperam 34–76 s, e em 18% das vezes uma segunda passa logo atrás. Com reduced motion, nenhuma passa.
 - **Céu em Canvas isolado.** `lib/starfield.ts` é lógica pura (semente fixa, 25 fps, constelação); `SkyCanvas` só liga ao ciclo de vida. Dá para testar e trocar por WebGL sem tocar no resto. O céu continua a 25 fps; só a cadente sobe para 60 fps enquanto atravessa, para o rastro não picotar.
 - **Fontes de verdade.** Space Grotesk e JetBrains Mono em WOFF2 com subset latino: **432 KB → 86 KB** no total.
 - **SVGO no build.** Marca e ícone do PagFlow caíram de 138 KB para 48 KB.
 - **SEO nativo.** `metadata` por rota, `canonical`, Open Graph/Twitter, JSON-LD (`Person` + `WebSite`), `sitemap.xml`, `robots.txt`, `manifest` e imagem social 1200×630 gerada no build (`app/opengraph-image.tsx`).
-- **Movimento sob demanda.** Lenis + GSAP/ScrollTrigger entram por `import()` dinâmico e não rodam com `prefers-reduced-motion` nem em telas de toque. O filtro usa a View Transitions API nativa, com fallback instantâneo.
+- **Rolagem suave.** Lenis entra por `import()` dinâmico e não roda com `prefers-reduced-motion` nem em telas de toque. O filtro usa a View Transitions API nativa, com fallback instantâneo.
 - **Acessibilidade melhor que a anterior.** `aside` deixou de ser landmark aninhado, conteúdo novo do filtro é sempre revelado (inclusive em reduced motion), e o e2e cobre foco/inert/Esc.
 
-### React Bits e a estrela cadente
+### A estrela cadente
 
-Os componentes do React Bits entram como **código-fonte** em `components/reactbits/`, sem pacote novo e sem Tailwind:
-
-| Componente | Onde | Ajuste |
-| --- | --- | --- |
-| `Magnet` | CTAs do header, hero e contato (6 botões) | `maxOffset` 7 px, mola 190/17; o `<a>` continua sendo o elemento focável |
-| `StarBorder` | CTA “Vamos conversar” do header | `hover="reveal"`, órbita de 4,2 s, rastro de 28% do contorno, cabeça ✦, ciano `#55ceff` |
-
-A cadente não veio do React Bits — o catálogo não tem um fundo de meteoros. Ela foi desenhada sobre o mesmo canvas do céu para parecer **um dos nossos ✦**: cabeça de quatro pontas, halo curto e rastro afilado de ciano para branco. O agendamento usa o relógio do céu, então pausa junto com a aba e não dispara em `prefers-reduced-motion`. Os dois componentes do React Bits são MIT e mantêm o link para a documentação original no topo de cada arquivo.
+A cadente foi desenhada sobre o mesmo canvas do céu para parecer **um dos nossos ✦**: cabeça de quatro pontas, halo curto e rastro afilado de ciano para branco. O agendamento usa o relógio do céu, então pausa junto com a aba e não dispara em `prefers-reduced-motion`.
 
 Para ver a frequência sem esperar: `Math.random = () => 0.5` no console antes de carregar faz a primeira passar em 10,5 s (e a segunda em 65,5 s, sem par). Para calibrar, ajuste as constantes no topo de `lib/starfield.ts`.
 
@@ -61,10 +53,9 @@ components/
   layout/               Header (+ menu mobile), Footer, ScrollProgress
   sections/             Hero, About, Projects, Contact
   projects/             ProjectsBrowser (filtro), ProjectCard, ProjectArt, PagflowViews (visões), PagflowCta (aviso mobile)
-  ui/                   ícones, MagneticLink (compõe o Magnet), PortraitTilt, SectionLabel
-  reactbits/            Magnet (React Bits) · StarBorder + CSS (React Bits)
-  sky/                  SkyCanvas
-  motion/               MotionRoot (Lenis + GSAP), RevealRoot (revelação)
+  ui/                   ícones
+  sky/                  SkyCanvas · BatConstellation (divisor)
+  motion/               MotionRoot (Lenis), RevealRoot (revelação)
 content/                profile.ts · projects.ts  (fonte única; inclui o aviso do PagFlow)
 lib/                    starfield, useInView, useReducedMotion, asset (basePath), site (URL/prévia), cn
 scripts/build-pages.mjs build da prévia do GitHub Pages (basePath + noindex + .nojekyll)
@@ -87,9 +78,7 @@ A versão mobile foi revisada para parecer intencional, não um desktop encolhid
 - **Menu.** A trava de rolagem agora funciona no iOS: o `body` vira fixo com
   `top: -scrollY` e a posição volta exata ao fechar. O painel rola sozinho se
   não couber, fecha com `Esc`, por toque fora e ao girar para paisagem.
-- **Legibilidade.** Em até 480 px, os rótulos mono que estavam em 8,5–9,5 px
-  sobem para 10–10,5 px e as tags para 11 px — o suficiente para não sumirem no
-  fundo escuro, sem mudar o desenho.
+- **Legibilidade.** A escala não desce de 11 px: rótulos e legendas ficam em 12 px, tags em 12 px e as legendas de prancha (figura, índice, ano) em 11 px.
 - **Paisagem.** Em telas com até 480 px de altura, o título do hero encolhe e o
   conteúdo principal cabe na primeira dobra.
 - **Aviso do PagFlow.** A réplica é uma janela de desktop 1280 × 960; a 390 px
@@ -123,7 +112,7 @@ python tools/a11y_next.py      # axe-core (WCAG 2.1 AA + best practices) na home
 python tools/vitals_next.py    # FCP, LCP, CLS, TBT e peso transferido
 ```
 
-Resultado atual: QA 30/30, axe sem violação grave/crítica, LCP 580 ms (desktop) / 420 ms (mobile) em localhost, CLS ≈ 0, TBT 49 ms / 22 ms.
+Resultado atual: roteiro de QA completo ok, axe sem violação grave/crítica e CLS ≈ 0 no export estático. Os tempos de LCP e TBT variam com o servidor de prévia; meça com o export servido como em produção.
 
 ## Deploy
 
@@ -156,7 +145,7 @@ O site do PagFlow (`public/pagflow/`) é copiado como está e responde em
 - **P4 — cases como páginas.** `app/projetos/[slug]/page.tsx` com `generateStaticParams`, narrativa por projeto e MDX para os artigos. Hoje os projetos são cartões na home.
 - **P5 — PagFlow em React.** A réplica continua estática em `public/pagflow/`; reescrever exige separar o tema engine (12 temas) do DOM imperativo. No celular ela é uma janela de desktop reduzida: o site avisa (nota + diálogo) em vez de tentar responsivizar a réplica.
 - **CSS em módulos.** O CSS foi portado inteiro para `app/globals.css` (mesmas classes) para garantir paridade pixel a pixel. A divisão em CSS Modules por componente é refatoração segura, mas ainda não feita.
-- **Peso de JS.** O runtime do Next/React + GSAP somam ~185 KB gz. Abaixo do que o React entrega não se desce sem trocar de framework; o total transferido (284 KB gz) ainda é menor que o site antigo, porque as fontes encolheram 80%.
+- **Peso de JS.** O runtime do Next/React e o céu em canvas concentram o peso; o total transferido segue menor que o do site antigo porque as fontes encolheram 80%.
 - **`file://`.** Não abre mais por duplo clique — decisão validada com build estático em servidor.
 - **Domínio.** Sem `NEXT_PUBLIC_SITE_URL` fora da Vercel, canonical e sitemap saem em `localhost`. Na Vercel, o fallback é o domínio do projeto; com domínio próprio, defina a variável.
 - **CSP.** O `vercel.json` traz os headers básicos de segurança; uma

@@ -12,6 +12,7 @@ export function ConstellationDivider() {
     <div className="constellation-divider">
       <div className="container">
         <BatConstellation className="constellation-divider__bat" />
+        <p className="constellation-divider__caption">Constelação do morcego</p>
       </div>
     </div>
   );

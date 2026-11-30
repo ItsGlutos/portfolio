@@ -6,8 +6,6 @@ import { brand, nav, socials } from "@/content/profile";
 import { asset } from "@/lib/asset";
 import { cn } from "@/lib/cn";
 import { ArrowUpRight, ChevronRight, CloseIcon, MenuIcon } from "@/components/ui/icons";
-import Magnet from "@/components/reactbits/Magnet";
-import StarBorder from "@/components/reactbits/StarBorder";
 
 const SECTION_IDS = ["sobre", "projetos", "contato"] as const;
 
@@ -125,14 +123,13 @@ export function Header() {
                   className="brand__tile"
                   src={asset("/assets/brand/guto-logo.svg")}
                   alt=""
-                  width={36}
-                  height={36}
+                  width={32}
+                  height={32}
                 />
                 <span className="brand__word">
                   {brand.word}
                   <span>{brand.wordAccent}</span>
                 </span>
-                <span className="brand__dot" aria-hidden="true" />
               </a>
 
               <nav className="nav" aria-label="Navegação principal">
@@ -154,36 +151,10 @@ export function Header() {
                   Disponível
                 </span>
 
-                <Magnet
-                  wrapperClassName="header__magnet"
-                  padding={80}
-                  magnetStrength={2.6}
-                  maxOffset={6}
-                  spring={{ stiffness: 200, damping: 18 }}
-                >
-                  <StarBorder
-                    as="a"
-                    className="btn btn--primary header__cta"
-                    href="#contato"
-                    radius={12}
-                    thickness={1}
-                    color="#d8f5ff"
-                    trailColor="#55ceff"
-                    duration={4.2}
-                    trailLength={0.28}
-                    stars={1}
-                    glow={0.55}
-                    hover="reveal"
-                    sparkle
-                    theme="dark"
-                    backgroundColor="linear-gradient(180deg, #2c77c6, #23629f)"
-                    textColor="#ffffff"
-                    borderColor="rgba(255, 255, 255, 0.18)"
-                  >
-                    Vamos conversar
-                    <ArrowUpRight />
-                  </StarBorder>
-                </Magnet>
+                <a className="btn btn--primary header__cta" href="#contato">
+                  Vamos conversar
+                  <ArrowUpRight />
+                </a>
 
                 <button
                   ref={toggleRef}

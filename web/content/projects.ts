@@ -127,7 +127,7 @@ export const projects: readonly Project[] = [
     description:
       "Otimização de fluxos financeiros com automações de apoio à equipe. O trabalho envolveu entender a rotina, simplificar etapas e reduzir o esforço manual para que o time tivesse mais tempo de acompanhar e analisar o que importava.",
     tags: ["Automação", "Processos", "Suporte à equipe", "Pagamentos"],
-    year: "2024–2026",
+    year: "2025–2026",
     categories: ["automacao"],
     art: "automation",
     status: "Privado",

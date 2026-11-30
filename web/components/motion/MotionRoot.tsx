@@ -4,11 +4,11 @@ import { useEffect } from "react";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
 /**
- * Camada cinematográfica, carregada sob demanda e só quando faz sentido:
- * - Lenis: rolagem suave (desligada em reduced motion e em telas de toque)
- * - GSAP ScrollTrigger: parallax de profundidade nos elementos [data-parallax]
+ * Rolagem suave no desktop. A camada cinematográfica (parallax, tilts e
+ * ímãs) saiu: a página tem um movimento só, o do céu, e o resto responde ao
+ * ponteiro sem deslocar layout.
  *
- * Os dois entram por import dinâmico: quem tem reduced motion não baixa nada.
+ * Import dinâmico: quem usa reduced motion ou está no toque não baixa nada.
  */
 export function MotionRoot() {
   const reduced = useReducedMotion();
@@ -21,14 +21,8 @@ export function MotionRoot() {
     let cleanup: (() => void) | undefined;
 
     void (async () => {
-      const [{ default: Lenis }, { gsap }, { ScrollTrigger }] = await Promise.all([
-        import("lenis"),
-        import("gsap"),
-        import("gsap/ScrollTrigger"),
-      ]);
-
+      const { default: Lenis } = await import("lenis");
       if (disposed) return;
-      gsap.registerPlugin(ScrollTrigger);
 
       const lenis = new Lenis({
         duration: 1.06,
@@ -37,36 +31,15 @@ export function MotionRoot() {
         touchMultiplier: 1.4,
       });
 
-      const onScroll = () => ScrollTrigger.update();
-      lenis.on("scroll", onScroll);
-
-      const tick = (time: number) => lenis.raf(time * 1000);
-      gsap.ticker.add(tick);
-      gsap.ticker.lagSmoothing(0);
-
-      const parallax = gsap.utils
-        .toArray<HTMLElement>("[data-parallax]")
-        .map((element) => {
-          const depth = Number(element.dataset.parallax ?? 0.08);
-          return gsap.to(element, {
-            yPercent: -depth * 100,
-            ease: "none",
-            scrollTrigger: {
-              trigger: element,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: true,
-            },
-          });
-        });
+      let frame = 0;
+      const tick = (time: number) => {
+        lenis.raf(time);
+        frame = window.requestAnimationFrame(tick);
+      };
+      frame = window.requestAnimationFrame(tick);
 
       cleanup = () => {
-        for (const tween of parallax) {
-          tween.scrollTrigger?.kill();
-          tween.kill();
-        }
-        gsap.ticker.remove(tick);
-        lenis.off("scroll", onScroll);
+        window.cancelAnimationFrame(frame);
         lenis.destroy();
       };
     })();

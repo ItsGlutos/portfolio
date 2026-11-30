@@ -1,15 +1,7 @@
 import type { CSSProperties } from "react";
 import { brand, heroMeta } from "@/content/profile";
 import { asset } from "@/lib/asset";
-import { ArrowDown, ArrowUpRight, BarsIcon, ChartLineIcon, CubeIcon } from "@/components/ui/icons";
-import { MagneticLink } from "@/components/ui/MagneticLink";
-import { PortraitTilt } from "@/components/ui/PortraitTilt";
-
-const metaIcons = {
-  chart: ChartLineIcon,
-  bars: BarsIcon,
-  cube: CubeIcon,
-} as const;
+import { ArrowDown, ArrowUpRight } from "@/components/ui/icons";
 
 /**
  * O hero entra animado, mas **sem esperar hidratação**: a entrada usa
@@ -21,13 +13,6 @@ export function Hero() {
     <section className="hero" id="inicio" aria-labelledby="hero-title">
       <div className="container hero__grid">
         <div className="hero__copy">
-          <p className="hero__eyebrow" data-reveal>
-            <span className="dot dot--success" aria-hidden="true" />
-            <span>{brand.role}</span>
-            <span className="sep" aria-hidden="true" />
-            <span>{brand.location}</span>
-          </p>
-
           <h1 id="hero-title" className="hero__title">
             <span className="line">
               <span>Entendo o fluxo.</span>
@@ -36,9 +21,7 @@ export function Hero() {
               <span>Leio os dados.</span>
             </span>
             <span className="line">
-              <span>
-                Apoio <span className="accent">decisões</span>.
-              </span>
+              <span>Apoio decisões.</span>
             </span>
           </h1>
 
@@ -53,26 +36,19 @@ export function Hero() {
             data-reveal
             style={{ "--reveal-delay": 3 } as CSSProperties}
           >
-            <MagneticLink className="btn btn--primary btn--lg" href="#projetos">
+            <a className="btn btn--primary btn--lg" href="#projetos">
               Explorar projetos
               <ArrowDown />
-            </MagneticLink>
-            <MagneticLink className="btn btn--ghost btn--lg" href="#sobre">
+            </a>
+            <a className="btn btn--ghost btn--lg" href="#sobre">
               Sobre mim
               <ArrowUpRight />
-            </MagneticLink>
+            </a>
           </div>
 
           <p className="hero__meta" data-reveal style={{ "--reveal-delay": 4 } as CSSProperties}>
-            {heroMeta.map((item) => {
-              const Icon = metaIcons[item.icon];
-              return (
-                <span key={item.label}>
-                  <Icon />
-                  {item.label}
-                </span>
-              );
-            })}
+            <span>{heroMeta.join(" · ")}</span>
+            <span>{brand.location}</span>
           </p>
         </div>
 
@@ -88,7 +64,7 @@ export function Hero() {
             <span className="orbit__node" />
           </div>
 
-          <PortraitTilt>
+          <div className="hero__tilt">
             <figure className="portrait" id="portrait">
               <span className="portrait__ticks" aria-hidden="true">
                 <i />
@@ -100,7 +76,7 @@ export function Hero() {
                 <span>Fig. 01 — marca pessoal</span>
                 <span>{brand.year}</span>
               </div>
-              <div className="portrait__imgwrap" data-parallax="0.06">
+              <div className="portrait__imgwrap">
                 <img
                   className="portrait__img"
                   src={asset("/assets/brand/guto-mark.svg")}
@@ -117,9 +93,8 @@ export function Hero() {
                 </span>
                 <em>Portfólio / {brand.year}</em>
               </figcaption>
-              <span className="portrait__glare" aria-hidden="true" />
             </figure>
-          </PortraitTilt>
+          </div>
         </div>
       </div>
     </section>

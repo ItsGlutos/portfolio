@@ -45,8 +45,6 @@ export function BatConstellation({ className }: BatConstellationProps) {
 
   return (
     <div ref={ref} className={cn("bc", inView && "is-live", className)} aria-hidden="true">
-      <span className="bc__aura" />
-
       <svg
         className="bc__svg"
         viewBox={BAT_VIEWBOX}
@@ -123,21 +121,6 @@ export function BatConstellation({ className }: BatConstellationProps) {
                   "--w-op": edge.weight === "vein" ? 0.4 : 0.66,
                 } as CSSProperties
               }
-            />
-          ))}
-        </g>
-
-        <g className="bc__pulses">
-          {BAT_EDGES.filter((edge) => edge.pulse !== undefined).map((edge) => (
-            <line
-              key={`pulse-${edge.id}`}
-              className="bc__pulse"
-              x1={edge.x1}
-              y1={edge.y1}
-              x2={edge.x2}
-              y2={edge.y2}
-              pathLength={1}
-              style={{ "--pd": `${edge.pulse}s` } as CSSProperties}
             />
           ))}
         </g>

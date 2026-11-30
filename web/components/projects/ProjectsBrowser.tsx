@@ -58,11 +58,6 @@ export function ProjectsBrowser() {
     <>
       <div className="projects__bar">
         <div className="projects__intro" data-reveal>
-          <p className="section-label">
-            <span className="chip-num">02</span>
-            Projetos
-            <span className="section-label__line" aria-hidden="true" />
-          </p>
           <h2 id="projetos-title">Casos selecionados.</h2>
           <p>
             Cinco trabalhos que mostram como penso: um app de consolidação centrado no
