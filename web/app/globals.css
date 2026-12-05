@@ -2578,6 +2578,112 @@ html:not([data-hydrated]) .header__glass {
   }
 }
 
+/* Telas grandes ----------------------------------------------------------
+   Acima de 1440 px o layout cresce em degraus: container, tipografia e arte
+   acompanham a tela. Os limites de leitura em `ch` continuam valendo, então
+   só os blocos de composição ganham largura — o texto corrido não estica. */
+@media (min-width: 1440px) {
+  :root {
+    --content-max: 1320px;
+    --gutter: 48px;
+    --t-h1: 72px;
+    --t-h2: 38px;
+    --t-contact: 44px;
+  }
+
+  .section {
+    padding-block: 128px;
+  }
+
+  .hero__grid {
+    grid-template-columns: minmax(0, 1fr) 500px;
+  }
+
+  .hero__tilt {
+    max-width: 500px;
+  }
+
+  .portrait__img {
+    height: 400px;
+  }
+
+  .orbit {
+    width: min(112%, 540px);
+  }
+
+  .orbit--2 {
+    width: min(130%, 620px);
+  }
+}
+
+@media (min-width: 1920px) {
+  :root {
+    --content-max: 1480px;
+    --gutter: 56px;
+    --t-h1: 80px;
+    --t-h2: 41px;
+    --t-contact: 48px;
+  }
+
+  .section {
+    padding-block: 144px;
+  }
+
+  .hero__grid {
+    grid-template-columns: minmax(0, 1fr) 540px;
+  }
+
+  .hero__tilt {
+    max-width: 540px;
+  }
+
+  .portrait__img {
+    height: 430px;
+  }
+
+  .orbit {
+    width: min(112%, 580px);
+  }
+
+  .orbit--2 {
+    width: min(130%, 660px);
+  }
+}
+
+@media (min-width: 2560px) {
+  :root {
+    --content-max: 1600px;
+    --gutter: 64px;
+    --t-h1: 86px;
+    --t-h2: 44px;
+    --t-contact: 52px;
+  }
+
+  .section {
+    padding-block: 160px;
+  }
+
+  .hero__grid {
+    grid-template-columns: minmax(0, 1fr) 580px;
+  }
+
+  .hero__tilt {
+    max-width: 580px;
+  }
+
+  .portrait__img {
+    height: 460px;
+  }
+
+  .orbit {
+    width: min(112%, 620px);
+  }
+
+  .orbit--2 {
+    width: min(130%, 700px);
+  }
+}
+
 /* Movimento reduzido ----------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html {
