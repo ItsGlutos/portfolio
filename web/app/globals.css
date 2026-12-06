@@ -91,7 +91,7 @@
   --dur-mid: 200ms;
 
   /* Layout ----------------------------------------------------------------- */
-  --content-max: 1240px;
+  --content-max: clamp(1240px, 94vw, 3600px);
   --gutter: clamp(20px, 4vw, 40px);
   --header-h: calc(76px + env(safe-area-inset-top, 0px));
   --header-bar-gap: 8px;
@@ -481,7 +481,7 @@ html:not([data-hydrated]) .header__glass {
 
 .brand__word {
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: var(--t-16);
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1;
@@ -909,7 +909,8 @@ html:not([data-hydrated]) .header__glass {
   position: relative;
   display: block;
   width: 100%;
-  height: 358px;
+  height: auto;
+  aspect-ratio: 1;
   object-fit: contain;
   padding: 8px;
   filter: drop-shadow(0 16px 30px rgba(3, 12, 26, 0.5));
@@ -1123,11 +1124,15 @@ html:not([data-hydrated]) .header__glass {
   white-space: nowrap;
 }
 
+.about__layout {
+  display: block;
+}
+
 .about__notes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   gap: var(--s-4);
-  max-width: 980px;
+  max-width: 1200px;
   margin-top: clamp(40px, 4.5vw, 56px);
 }
 
@@ -1676,6 +1681,7 @@ html:not([data-hydrated]) .header__glass {
 }
 
 .project__desc {
+  max-width: 62ch;
   margin-top: var(--s-3);
   color: var(--text-2);
   font-size: var(--t-14);
@@ -1772,6 +1778,126 @@ html:not([data-hydrated]) .header__glass {
   height: 14px;
   margin-top: 1px;
   color: var(--text-3);
+}
+
+/* Vídeo de demonstração do case ------------------------------------------ */
+/* O player fica contido (não estica a largura toda do cartão em 4K) e o
+   texto ao lado explica o que será gravado. Sem `src`, o mesmo espaço mostra
+   o estado "em breve", então o layout não muda quando o vídeo chegar. */
+.project__video {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: clamp(24px, 2.6vw, 40px);
+  border-top: 1px solid var(--border);
+  background: var(--surface-deep);
+}
+
+.project__video-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.55fr);
+  gap: clamp(24px, 3vw, 56px);
+  align-items: center;
+  width: 100%;
+  max-width: 1560px;
+  margin-inline: auto;
+}
+
+.project__video-copy {
+  max-width: 34ch;
+}
+
+.project__video-kicker {
+  color: var(--signal);
+  font-family: var(--font-mono);
+  font-size: var(--t-12);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.project__video-title {
+  margin-top: var(--s-3);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: var(--t-18);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.project__video-note {
+  margin-top: var(--s-2);
+  color: var(--text-2);
+  font-size: var(--t-13);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.project__video-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-5);
+  color: var(--text-3);
+  font-size: var(--t-12);
+}
+
+.project__video-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 0 4px rgba(85, 206, 255, 0.12);
+}
+
+.project__video-status[data-pending="false"] {
+  color: var(--success);
+}
+
+.project__video-status[data-pending="false"] .project__video-status-dot {
+  background: var(--success);
+  box-shadow: 0 0 0 4px rgba(126, 226, 168, 0.12);
+}
+
+.project__video-frame {
+  display: grid;
+  place-items: center;
+  justify-self: end;
+  width: 100%;
+  max-width: 920px;
+  aspect-ratio: 16 / 9;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-card);
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(85, 206, 255, 0.08), transparent 60%),
+    var(--surface);
+  overflow: hidden;
+}
+
+.project__video-frame[data-pending="false"] {
+  border-style: solid;
+}
+
+.project__video-media {
+  width: 100%;
+  height: 100%;
+  background: #000;
+  object-fit: contain;
+}
+
+.project__video-play {
+  display: grid;
+  place-items: center;
+  width: clamp(56px, 5vw, 72px);
+  aspect-ratio: 1;
+  border: 1px solid var(--signal-line);
+  border-radius: 50%;
+  background: var(--signal-soft);
+  color: var(--signal-strong);
+}
+
+.project__video-play svg {
+  width: 34%;
+  height: 34%;
+  margin-left: 3px;
 }
 
 /* Contato ---------------------------------------------------------------- */
@@ -2168,10 +2294,6 @@ html:not([data-hydrated]) .header__glass {
     max-width: 420px;
   }
 
-  .portrait__img {
-    height: 330px;
-  }
-
   .orbit {
     width: min(112%, 460px);
   }
@@ -2211,10 +2333,6 @@ html:not([data-hydrated]) .header__glass {
     max-width: 380px;
   }
 
-  .portrait__img {
-    height: 316px;
-  }
-
   .orbit {
     width: min(100%, 430px);
   }
@@ -2244,6 +2362,20 @@ html:not([data-hydrated]) .header__glass {
 
   .project--wide .project__body {
     padding: var(--s-6) var(--s-5);
+  }
+
+  .project__video-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-5);
+  }
+
+  .project__video-copy {
+    max-width: none;
+  }
+
+  .project__video-frame {
+    justify-self: stretch;
+    max-width: none;
   }
 
   .project--reading {
@@ -2373,6 +2505,10 @@ html:not([data-hydrated]) .header__glass {
     justify-content: space-between;
   }
 
+  .project__video {
+    padding: var(--s-5) var(--s-4);
+  }
+
   .project__side {
     flex-wrap: wrap;
     row-gap: var(--s-3);
@@ -2454,10 +2590,6 @@ html:not([data-hydrated]) .header__glass {
     max-width: min(340px, 100%);
   }
 
-  .portrait__img {
-    height: 292px;
-  }
-
   .contact__actions .btn {
     flex: 1 1 100%;
   }
@@ -2474,10 +2606,6 @@ html:not([data-hydrated]) .header__glass {
 @media (max-width: 400px) {
   .hero {
     padding-top: calc(var(--header-h) + 24px);
-  }
-
-  .portrait__img {
-    height: 258px;
   }
 }
 
@@ -2507,10 +2635,6 @@ html:not([data-hydrated]) .header__glass {
 
   .hero__tilt {
     max-width: min(280px, 100%);
-  }
-
-  .portrait__img {
-    height: 208px;
   }
 
   .hero__title {
@@ -2579,108 +2703,155 @@ html:not([data-hydrated]) .header__glass {
 }
 
 /* Telas grandes ----------------------------------------------------------
-   Acima de 1440 px o layout cresce em degraus: container, tipografia e arte
-   acompanham a tela. Os limites de leitura em `ch` continuam valendo, então
-   só os blocos de composição ganham largura — o texto corrido não estica. */
+   O container, a tipografia e a arte preenchem ~94% da tela a partir de
+   1440 px, com teto de 3600 px para não esticar indefinidamente em telas
+   extremas. Em 2560/3440 o conteúdo ocupa 94% da largura; em 3840, 93,8%.
+   Os limites de leitura em `ch` continuam valendo, então o texto corrido
+   não estica. */
 @media (min-width: 1440px) {
   :root {
-    --content-max: 1320px;
-    --gutter: 48px;
-    --t-h1: 72px;
-    --t-h2: 38px;
-    --t-contact: 44px;
+    --content-max: clamp(1320px, 94vw, 3600px);
+    --gutter: clamp(48px, 3vw, 96px);
+    --t-h1: clamp(72px, 5.2vw, 200px);
+    --t-h2: clamp(38px, 2.7vw, 104px);
+    --t-contact: clamp(44px, 3.1vw, 120px);
   }
 
   .section {
-    padding-block: 128px;
+    padding-block: clamp(128px, 8vw, 224px);
+  }
+
+  .section-head {
+    max-width: clamp(720px, 30vw, 1200px);
   }
 
   .hero__grid {
-    grid-template-columns: minmax(0, 1fr) 500px;
+    grid-template-columns: minmax(0, 1fr) clamp(480px, 40%, 1400px);
+    gap: clamp(64px, 3vw, 112px);
   }
 
   .hero__tilt {
-    max-width: 500px;
-  }
-
-  .portrait__img {
-    height: 400px;
+    max-width: none;
   }
 
   .orbit {
-    width: min(112%, 540px);
+    width: 112%;
   }
 
   .orbit--2 {
-    width: min(130%, 620px);
+    width: 130%;
+  }
+
+  .constellation-divider .constellation-divider__bat {
+    width: clamp(760px, 34vw, 1400px);
+  }
+
+  .projects__intro {
+    max-width: min(900px, 100%);
+  }
+
+  .contact__panel {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 15vw, 420px);
+    padding: clamp(36px, 4.5vw, 88px);
   }
 }
 
+/* Um degrau extra no texto: em 1920/2560 os papéis tipográficos sobem junto
+   com o container, sem mudar a medida de leitura (`ch`). */
 @media (min-width: 1920px) {
   :root {
-    --content-max: 1480px;
-    --gutter: 56px;
-    --t-h1: 80px;
-    --t-h2: 41px;
-    --t-contact: 48px;
+    --t-12: 0.8125rem;
+    --t-13: 0.875rem;
+    --t-14: 0.9375rem;
+    --t-16: 1.0625rem;
+    --t-18: 1.1875rem;
+    --t-20: 1.375rem;
   }
 
-  .section {
-    padding-block: 144px;
+  .about__notes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: none;
   }
 
-  .hero__grid {
-    grid-template-columns: minmax(0, 1fr) 540px;
+  .about__note > p {
+    max-width: 68ch;
+  }
+}
+
+/* Em telas muito largas o Sobre vira três colunas: citação/fatos, texto e
+   notas. Assim a página continua preenchida sem esticar a linha de leitura. */
+@media (min-width: 2200px) {
+  .about__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr);
+    gap: clamp(64px, 4vw, 96px);
+    align-items: start;
   }
 
-  .hero__tilt {
-    max-width: 540px;
-  }
-
-  .portrait__img {
-    height: 430px;
-  }
-
-  .orbit {
-    width: min(112%, 580px);
-  }
-
-  .orbit--2 {
-    width: min(130%, 660px);
+  .about__notes {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: none;
+    margin-top: 0;
   }
 }
 
 @media (min-width: 2560px) {
   :root {
-    --content-max: 1600px;
-    --gutter: 64px;
-    --t-h1: 86px;
-    --t-h2: 44px;
-    --t-contact: 52px;
+    --t-12: 0.875rem;
+    --t-13: 0.9375rem;
+    --t-14: 1rem;
+    --t-16: 1.125rem;
+    --t-18: 1.25rem;
+    --t-20: 1.5rem;
   }
 
-  .section {
-    padding-block: 160px;
+  .project__body {
+    padding: clamp(28px, 1.7vw, 40px);
   }
 
-  .hero__grid {
-    grid-template-columns: minmax(0, 1fr) 580px;
+  .project__foot {
+    padding: var(--s-3) clamp(28px, 1.7vw, 40px);
   }
 
-  .hero__tilt {
-    max-width: 580px;
+  .project--wide .project__body {
+    padding: clamp(32px, 2.2vw, 56px);
   }
 
-  .portrait__img {
-    height: 460px;
+  .project--reading .project__body {
+    padding: var(--s-5) clamp(24px, 1.4vw, 36px);
   }
 
-  .orbit {
-    width: min(112%, 620px);
+  /* Em 2560+ as duas leituras cabem lado a lado: o card deixa de ser uma
+     faixa larga com texto curto e passa a preencher a grade. */
+  .project--reading {
+    grid-column: auto;
+    grid-template-columns: clamp(180px, 8vw, 320px) minmax(0, 1fr) clamp(200px, 8vw, 320px);
   }
 
-  .orbit--2 {
-    width: min(130%, 700px);
+  .about__note {
+    padding: clamp(24px, 1.6vw, 40px);
+  }
+}
+
+/* 4K e ultrawide a 100%: o corpo sobe outro degrau para não parecer texto
+   pequeno dentro de um container de 3400 px. As medidas em `ch` continuam
+   limitando a linha de leitura. */
+@media (min-width: 3200px) {
+  :root {
+    --t-12: 0.9375rem;
+    --t-13: 1rem;
+    --t-14: 1.0625rem;
+    --t-16: 1.25rem;
+    --t-18: 1.375rem;
+    --t-20: 1.625rem;
+  }
+
+  .project__desc {
+    max-width: 72ch;
+  }
+
+  .about__body {
+    max-width: 74ch;
   }
 }
 

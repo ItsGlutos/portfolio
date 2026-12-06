@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Project } from "@/content/projects";
-import { padIndex } from "@/content/projects";
+import { padIndex, pagflowNotice } from "@/content/projects";
 import { asset } from "@/lib/asset";
 import {
   ArrowRight,
@@ -9,8 +9,9 @@ import {
   MediumMark,
 } from "@/components/ui/icons";
 import { ReadingArt, StandardArt } from "./ProjectArt";
-import { PagflowCta } from "./PagflowCta";
-import { PagflowViews } from "./PagflowViews";
+import { ProjectCta } from "./ProjectCta";
+import { ProjectVideoSlot } from "./ProjectVideoSlot";
+import { ProjectViews } from "./ProjectViews";
 
 type ProjectCardProps = {
   project: Project;
@@ -43,7 +44,7 @@ export function ProjectCard({ project, number, delay }: ProjectCardProps) {
   if (project.kind === "showcase") {
     return (
       <article
-        className="project project--wide project--showcase"
+        className={`project project--wide project--showcase${project.video ? " project--has-video" : ""}`}
         data-category={project.categories.join(" ")}
         data-reveal=""
         style={style}
@@ -53,26 +54,39 @@ export function ProjectCard({ project, number, delay }: ProjectCardProps) {
           <span className="project__halo" aria-hidden="true" />
           <span className="project__live">
             <span className="project__live-dot" aria-hidden="true" />
-            Demo ao vivo
+            {project.badge}
           </span>
           <span className="project__icon-wrap">
             <img
               className="project__icon"
-              src={asset("/assets/projects/pagflow-icon.svg")}
-              alt="Ícone oficial do PagFlow: cifrão escuro sobre uma seta circular azul, em um quadrado arredondado azul-marinho."
+              src={asset(project.icon.src)}
+              alt={project.icon.alt}
             />
           </span>
         </div>
 
         <div className="project__body">
           <h3>{project.title}</h3>
-          <PagflowViews views={project.views} />
-          <PagflowCta href={project.cta.href} label={project.cta.label} />
+          <ProjectViews
+            views={project.views}
+            title={project.title}
+            storageKey={`${project.slug}:view`}
+          />
+          <ProjectCta
+            href={project.cta.href}
+            label={project.cta.label}
+            projectTitle={project.title}
+            notice={project.cta.notice ? pagflowNotice : undefined}
+          />
           <p className="project__meta">
             <span>{project.meta}</span>
             <span className="project__year">{project.year}</span>
           </p>
         </div>
+
+        {project.video && (
+          <ProjectVideoSlot video={project.video} title={project.title} />
+        )}
       </article>
     );
   }

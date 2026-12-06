@@ -250,7 +250,12 @@ export function createSky(canvas: HTMLCanvasElement): Sky {
 
   function regenerate() {
     const area = width * height;
-    const count = Math.max(24, Math.min(140, Math.round(area / 4500)));
+    /* Até ~1,2 Mpx (1280×800) a densidade original é mantida. Acima disso o
+       céu ganha estrelas proporcionais à área: com o teto fixo de 140, um
+       monitor 2560/4K repetia o céu de uma tela pequena — mais vazio. */
+    const base = Math.min(140, area / 4500);
+    const extra = Math.max(0, (area - 1_200_000) / 9000);
+    const count = Math.max(24, Math.min(380, Math.round(base + extra)));
     const haloCount = Math.max(3, Math.round(count / 12));
     stars = seedStars(count, haloCount, createRandom(SEED));
   }

@@ -60,11 +60,12 @@ export function ProjectsBrowser() {
         <div className="projects__intro" data-reveal>
           <h2 id="projetos-title">Casos selecionados.</h2>
           <p>
-            Cinco trabalhos que mostram como penso: um app de consolidação centrado no
-            usuário, dois artigos publicados no Medium — sobre automação que pegou na
-            equipe e sobre ética em IA generativa —, uma investigação de indicadores
-            logísticos e automações de rotina administrativa. Parte do material é
-            confidencial; posso apresentar o que for possível em uma conversa.
+            Seis trabalhos que mostram como penso: um app de consolidação centrado no
+            usuário, um simulador de custo líquido do frete sob a reforma tributária,
+            dois artigos publicados no Medium — sobre automação que pegou na equipe e
+            sobre ética em IA generativa —, uma investigação de indicadores logísticos
+            e automações de rotina administrativa. Parte do material é confidencial;
+            posso apresentar o que for possível em uma conversa.
           </p>
         </div>
 

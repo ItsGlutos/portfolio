@@ -10,7 +10,7 @@ import {
 import type { ProjectView } from "@/content/projects";
 
 /**
- * As duas leituras do PagFlow: gerencial (padrão) e técnica.
+ * As duas leituras de um case: gerencial (padrão) e técnica.
  *
  * A troca acontece no próprio cartão, sem sair da home. Os dois textos ficam
  * no HTML — o inativo só é escondido visualmente — para o SEO indexar as duas
@@ -22,13 +22,19 @@ import type { ProjectView } from "@/content/projects";
 type ViewKey = "managerial" | "technical";
 
 const ORDER: readonly ViewKey[] = ["managerial", "technical"];
-const STORAGE_KEY = "pagflow:view";
 
 function isViewKey(value: string | null): value is ViewKey {
   return value === "managerial" || value === "technical";
 }
 
-export function PagflowViews({ views }: { views: Record<ViewKey, ProjectView> }) {
+type ProjectViewsProps = {
+  views: Record<ViewKey, ProjectView>;
+  title: string;
+  /** Chave de persistência própria de cada case (ex.: "frete-liquido:view"). */
+  storageKey: string;
+};
+
+export function ProjectViews({ views, title, storageKey }: ProjectViewsProps) {
   const [active, setActive] = useState<ViewKey>("managerial");
   const uid = useId();
   const tabRefs = useRef<Record<ViewKey, HTMLButtonElement | null>>({
@@ -38,17 +44,17 @@ export function PagflowViews({ views }: { views: Record<ViewKey, ProjectView> })
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
+      const saved = window.localStorage.getItem(storageKey);
       if (isViewKey(saved)) setActive(saved);
     } catch {
       /* Armazenamento bloqueado: a visão gerencial segue como padrão. */
     }
-  }, []);
+  }, [storageKey]);
 
   function select(key: ViewKey) {
     setActive(key);
     try {
-      window.localStorage.setItem(STORAGE_KEY, key);
+      window.localStorage.setItem(storageKey, key);
     } catch {
       /* Sem persistência: a troca continua funcionando nesta visita. */
     }
@@ -82,7 +88,7 @@ export function PagflowViews({ views }: { views: Record<ViewKey, ProjectView> })
       <div
         className="project__viewtabs"
         role="tablist"
-        aria-label="Escolha o tipo de explicação do PagFlow"
+        aria-label={`Escolha o tipo de explicação do ${title}`}
       >
         {ORDER.map((key, index) => {
           const selected = active === key;

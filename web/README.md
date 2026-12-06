@@ -52,14 +52,14 @@ app/
 components/
   layout/               Header (+ menu mobile), Footer, ScrollProgress
   sections/             Hero, About, Projects, Contact
-  projects/             ProjectsBrowser (filtro), ProjectCard, ProjectArt, PagflowViews (visões), PagflowCta (aviso mobile)
+  projects/             ProjectsBrowser (filtro), ProjectCard, ProjectArt, ProjectViews (visões), ProjectCta (aviso mobile), ProjectVideoSlot (demo)
   ui/                   ícones, PortraitTilt (inclinação do retrato)
   sky/                  SkyCanvas · BatConstellation (divisor)
   motion/               MotionRoot (Lenis), RevealRoot (revelação)
 content/                profile.ts · projects.ts  (fonte única; inclui o aviso do PagFlow)
 lib/                    starfield, useInView, useReducedMotion, asset (basePath), site (URL/prévia), cn
 scripts/build-pages.mjs build da prévia do GitHub Pages (basePath + noindex + .nojekyll)
-public/assets/          marca, ícone do PagFlow (SVGO)
+public/assets/          marca, ícones dos cases (PagFlow e Frete Líquido)
 public/pagflow/         réplica atual, intacta (fase 5 reescreve em React)
 vercel.json             headers, cache e trailingSlash do deploy real
 DEPLOY.md               passo a passo de GitHub Pages (prévia) e Vercel (produção)

@@ -22,10 +22,29 @@ export type ProjectView = {
   tags: readonly string[];
 };
 
+/** Slot de vídeo do case. Sem `src`, o cartão reserva o espaço e avisa "em breve". */
+export type ProjectVideo = {
+  label: string;
+  note: string;
+  /** Caminho público do arquivo (ex.: "/assets/projects/frete-liquido-demo.mp4"). */
+  src?: string;
+  /** Imagem de capa exibida antes do play. */
+  poster?: string;
+};
+
 export type ShowcaseProject = Omit<BaseProject, "description" | "tags"> & {
   kind: "showcase";
-  cta: { label: string; href: string; external: boolean };
+  cta: {
+    label: string;
+    href: string;
+    external: boolean;
+    /** Aviso de prévia desktop (só o PagFlow precisa). */
+    notice?: boolean;
+  };
   meta: string;
+  badge: string;
+  icon: { src: string; alt: string };
+  video?: ProjectVideo;
   /** Gerencial vem primeiro: é a porta de entrada de quem não é técnico. */
   views: { managerial: ProjectView; technical: ProjectView };
 };
@@ -72,8 +91,54 @@ export const projects: readonly Project[] = [
       label: "Abrir o app interativo",
       href: "pagflow/",
       external: true,
+      notice: true,
+    },
+    badge: "Demo ao vivo",
+    icon: {
+      src: "/assets/projects/pagflow-icon.svg",
+      alt: "Ícone oficial do PagFlow: cifrão escuro sobre uma seta circular azul, em um quadrado arredondado azul-marinho.",
     },
     meta: "12 temas · sem instalação",
+  },
+  {
+    kind: "showcase",
+    slug: "frete-liquido",
+    kicker: "Reforma tributária · Produto publicado",
+    title: "Frete Líquido",
+    views: {
+      managerial: {
+        label: "Gerencial",
+        description:
+          "Um simulador para quem paga o frete descobrir quanto realmente recupera de CBS/IBS e comparar transportadoras pelo custo líquido, não pelo preço nominal. Mostra o delta contra o cenário atual, o efeito no caixa ano a ano, uma recomendação com prazo e o preço-teto de cada contrato — sempre com a memória do cálculo e o selo de certeza (Lei, Referência ou Premissa).",
+        tags: ["Reforma tributária", "Logística", "Custo líquido", "Decisão"],
+      },
+      technical: {
+        label: "Técnica",
+        description:
+          "Aplicação Node sem dependências orquestra dois motores Spring Boot oficiais da Receita: regime regular (8080) e Simples Nacional (8082), ambos Java 25 sobre um SQLite compartilhado versionado com Flyway. O app monta o item de CT-e (NBS 105011220, cClassTrib 000001), escolhe o motor pelo regime do transportador e trata o destaque como teto do crédito; nenhuma alíquota é reimplementada. A vitrine é React 19 + Vite no GitHub Pages; o app desktop é .NET 8 + Avalonia.",
+        tags: ["Node.js", "Spring Boot", "Java 25", "React", "Avalonia"],
+      },
+    },
+    year: "2026",
+    categories: ["dados", "automacao"],
+    cta: {
+      label: "Abrir o site do projeto",
+      href: "https://itsglutos.github.io/frete-liquido/",
+      external: true,
+    },
+    badge: "Site publicado",
+    icon: {
+      src: "/assets/projects/frete-liquido-icon.svg",
+      alt: "Ícone do Frete Líquido: um caminhão prata sob uma gota azul, sobre fundo azul-marinho.",
+    },
+    video: {
+      label: "Vídeo de demonstração",
+      note: "Em breve: o fluxo do Norte ao comparador, com a memória de cálculo aberta.",
+      // Quando a gravação estiver pronta, informe o caminho público:
+      // src: "/assets/projects/frete-liquido-demo.mp4",
+      // poster: "/assets/projects/frete-liquido-demo-poster.jpg",
+    },
+    meta: "GitHub Pages · app desktop",
   },
   {
     kind: "reading",
