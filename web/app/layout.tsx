@@ -8,6 +8,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { SkyCanvas } from "@/components/sky/SkyCanvas";
+import { CursorComet } from "@/components/sky/CursorComet";
 import { RevealRoot } from "@/components/motion/RevealRoot";
 import { MotionRoot } from "@/components/motion/MotionRoot";
 
@@ -167,6 +168,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         <RevealRoot />
         <MotionRoot />
+        <CursorComet />
 
         <script
           type="application/ld+json"
