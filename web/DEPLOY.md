@@ -1,9 +1,8 @@
 # Deploy — prévia no GitHub Pages e site de verdade na Vercel
 
 O site é um export estático do Next.js (`output: "export"`): `npm run build` gera
-`web/out/` com HTML por rota, `404.html`, `og.png`, `sitemap.xml`, `robots.txt` e
-a réplica do PagFlow em `/pagflow/`. Nenhum servidor Node é necessário depois do
-build.
+`web/out/` com HTML por rota, `404.html`, `og.png`, `sitemap.xml` e `robots.txt`.
+Nenhum servidor Node é necessário depois do build.
 
 Dois destinos, com papéis diferentes:
 
@@ -62,7 +61,7 @@ python tools/serve_out.py 4301 --base /portfolio
 # abra http://127.0.0.1:4301/portfolio/
 ```
 
-> O `basePath` é o que faz `/portfolio/_next/...` e `/portfolio/pagflow/...`
+> O `basePath` é o que faz `/portfolio/_next/...` e `/portfolio/assets/...`
 > resolverem. Sem ele, a prévia chega sem CSS — é o erro mais comum em Pages de
 > projeto.
 
@@ -83,8 +82,7 @@ python tools/serve_out.py 4301 --base /portfolio
 
 O `web/vercel.json` cuida do que o host não faz sozinho:
 
-- `trailingSlash: true` — `/pagflow` redireciona para `/pagflow/`, igual ao
-  export;
+- `trailingSlash: true` — mantém as URLs terminando em `/`, igual ao export;
 - `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` e
   `Permissions-Policy` em todas as respostas;
 - cache longo e imutável para `/_next/static/*` e cache curto para as imagens e
@@ -105,8 +103,8 @@ npm run build                # confere avisos do próximo e gera out/
 
 cd ..
 python tools/serve_out.py 4300          # preview do export na raiz
-python tools/qa_next.py                 # filtro, menu, âncoras, aviso mobile, reduced motion, metas
-python tools/a11y_next.py               # axe-core (home, PagFlow e diálogo de mobile)
+python tools/qa_next.py                 # filtro, menu, âncoras, reduced motion, metas
+python tools/a11y_next.py               # axe-core (home)
 python tools/mobile_audit.py --sections # 360/390/430/768/paisagem + capturas
 ```
 
@@ -114,9 +112,7 @@ Conferências manuais rápidas:
 
 - `curl -I https://seudominio.com/og.png` → `content-type: image/png`;
 - abrir uma URL inexistente → página 404 do site;
-- `/pagflow/` abre a prévia e o aviso de desktop aparece no celular;
-- no celular, o cartão do PagFlow mostra a nota e o botão abre o diálogo antes
-  de sair do site.
+- o CTA do PagFlow abre o site oficial em nova aba, inclusive no celular.
 
 ---
 

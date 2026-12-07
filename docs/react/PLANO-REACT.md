@@ -1,5 +1,9 @@
 # Plano — do HTML estático para React
 
+> **Atualização (06/12/2026):** a réplica do PagFlow foi removida do site; o case
+> na home agora aponta para o site oficial <https://pagflow-coral.vercel.app/>.
+> As menções à réplica abaixo são registro histórico do plano.
+
 > **Status:** plano validado e executado nas fases **P0–P3** em 15/11/2026.
 > O site novo está em `web/` (Next.js 16 + React 19, export estático); este documento
 > registra o estudo e as decisões. Resultado medido: [`RESULTADO.md`](./RESULTADO.md).

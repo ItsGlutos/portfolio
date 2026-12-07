@@ -1,5 +1,9 @@
 # Migração para React — resultado
 
+> **Atualização (06/12/2026):** a réplica do PagFlow foi removida do site; o case
+> na home agora aponta para o site oficial <https://pagflow-coral.vercel.app/>.
+> As menções à réplica abaixo são registro histórico da migração.
+
 > Execução do plano em `PLANO-REACT.md`, fases **P0–P3** (validadas em 15/11/2026).
 > Site novo em `web/`; site antigo preservado na raiz como referência de paridade.
 

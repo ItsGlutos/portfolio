@@ -4,8 +4,7 @@ Uso (com `python tools/serve_out.py 4300` rodando):
     python tools/qa_next.py
 
 Cobre: filtro e contagens (incluindo cartões revelados após a troca),
-menu mobile (foco, inert, Esc), âncoras, página do PagFlow, reduced motion,
-metadados e console.
+menu mobile (foco, inert, Esc), âncoras, reduced motion, metadados e console.
 """
 from __future__ import annotations
 
@@ -213,89 +212,6 @@ def test_anchor_scroll() -> None:
         d.quit()
 
 
-def test_pagflow_notice() -> None:
-    """Aviso de mobile: nota no cartão + diálogo antes de abrir a demo."""
-    d = driver(390, 844)
-    try:
-        d.get(BASE + "/")
-        wait_ready(d)
-        d.execute_script(
-            "document.querySelector('.project--showcase').scrollIntoView({block: 'center'})"
-        )
-        time.sleep(0.8)
-        check(
-            "aviso do PagFlow visível no mobile",
-            d.execute_script(
-                "return getComputedStyle(document.querySelector('.project__notice')).display"
-            )
-            == "flex",
-        )
-        d.execute_script("document.querySelector('.project__cta').click()")
-        time.sleep(0.5)
-        check(
-            "diálogo de aviso abre",
-            d.execute_script("return document.querySelector('dialog.pagflow-dialog').open"),
-        )
-        check(
-            "foco entra no diálogo",
-            d.execute_script(
-                "return document.querySelector('dialog.pagflow-dialog').contains(document.activeElement)"
-            ),
-        )
-        d.execute_script(
-            "document.querySelector('.pagflow-dialog__actions .btn--ghost').click()"
-        )
-        time.sleep(0.4)
-        check(
-            "diálogo fecha em 'Agora não'",
-            d.execute_script("return document.querySelector('dialog.pagflow-dialog').open === false"),
-        )
-        check(
-            "foco volta ao CTA",
-            d.execute_script(
-                "return document.activeElement === document.querySelector('.project__cta')"
-            ),
-        )
-        check("sem erro de console", len(severe(d)) == 0, str(severe(d)[:2]))
-
-        h = driver()
-        try:
-            h.get(BASE + "/")
-            wait_ready(h)
-            check(
-                "aviso do PagFlow oculto no desktop",
-                h.execute_script(
-                    "return getComputedStyle(document.querySelector('.project__notice')).display"
-                )
-                == "none",
-            )
-            check(
-                "diálogo fechado por padrão",
-                h.execute_script("return document.querySelector('dialog.pagflow-dialog').open === false"),
-            )
-        finally:
-            h.quit()
-    finally:
-        d.quit()
-
-
-def test_pagflow() -> None:
-    d = driver()
-    try:
-        d.get(f"{BASE}/pagflow/")
-        WebDriverWait(d, 25).until(
-            lambda drv: drv.execute_script("return document.readyState") == "complete"
-        )
-        time.sleep(1.5)
-        height = d.execute_script("return document.body.scrollHeight")
-        title = d.execute_script("return document.title")
-        check("réplica PagFlow responde", height > 400, f"altura={height}")
-        check("réplica tem título", bool(title), title[:60])
-        check("sem erro de console", len(severe(d)) == 0, str(severe(d)[:2]))
-    finally:
-        d.quit()
-
-
 def test_reduced_motion() -> None:
     d = driver(reduce_motion=True)
     try:
@@ -403,9 +319,6 @@ def main() -> int:
     test_mobile_menu()
     print("== âncoras ==")
     test_anchor_scroll()
-    print("== pagflow ==")
-    test_pagflow_notice()
-    test_pagflow()
     print("== reduced motion ==")
     test_reduced_motion()
     print("== animações ==")

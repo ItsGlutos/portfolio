@@ -73,9 +73,6 @@ const sections = many('main > *').map(el => ({
   padBottom: cs(el, 'paddingBottom').paddingBottom,
 }));
 
-const notice = one('.project__notice');
-const noticeCs = notice ? cs(notice, 'display', 'fontSize', 'lineHeight', 'color', 'marginTop') : null;
-
 const card = one('.project--showcase');
 const cardParts = card ? {
   card: rect(card),
@@ -143,7 +140,6 @@ return {
   orbits: many('.orbit').map(el => ({ ...rect(el), ...cs(el, 'width', 'height') })),
   sections,
   card: cardParts,
-  notice: noticeCs ? { ...noticeCs, ...rect(notice) } : null,
   tagRows,
   smallText,
   unrevealed,
@@ -274,20 +270,6 @@ def run_slices(width: int, height: int, name: str) -> list[str]:
             "const b=document.querySelector('.menu-toggle'); if(b&&b.getAttribute('aria-expanded')==='true') b.click();"
         )
         time.sleep(0.5)
-        # diálogo do PagFlow
-        opened = d.execute_script(
-            """
-            const a = document.querySelector('.project--showcase .project__cta');
-            if (!a) return 'sem-cta';
-            a.click();
-            return document.querySelector('dialog[open]') ? 'aberto' : 'nao-abriu';
-            """
-        )
-        time.sleep(0.7)
-        if opened == "aberto":
-            shot(d, OUT / name / "11-dialogo-pagflow.png")
-            saved.append("dialogo")
-        d.execute_script("const g=document.querySelector('dialog[open]'); if(g) g.close();")
         return saved
     finally:
         d.quit()
@@ -314,8 +296,6 @@ def main() -> int:
         print(f"  orbits: {data['orbits']}")
         print(f"  gap entre seções: {data['sectionGap']}")
         print(f"  tags: {data['tagRows']}")
-        if data["notice"]:
-            print(f"  notice: {data['notice']}")
         if data["unrevealed"]:
             print(f"  NAO revelados: {len(data['unrevealed'])}")
             for item in data["unrevealed"][:6]:

@@ -1,0 +1,683 @@
+/* ==========================================================================
+   Protótipo — Projetos em trilho horizontal
+   Não vai para a home. Serve para validar o gesto: a rolagem vertical do
+   mouse percorre o trilho no eixo X e a barra mede o percurso.
+   ========================================================================== */
+
+.section {
+  position: relative;
+  background: transparent;
+}
+
+.sticky {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  padding-top: var(--header-h);
+  overflow: hidden;
+}
+
+.shell {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: min(var(--content-max), calc(100% - 2 * var(--gutter)));
+  min-height: 0;
+  margin-inline: auto;
+  padding-block: clamp(10px, 1.7vh, 30px) clamp(26px, 4vh, 48px);
+}
+
+.top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-6);
+}
+
+.intro {
+  max-width: 760px;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.4vw, 2.3rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.lead {
+  max-width: 66ch;
+  margin-top: 8px;
+  color: var(--text-2);
+  font-size: var(--t-13);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.filters {
+  flex: none;
+}
+
+.gallery {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: clamp(10px, 1.7vh, 24px);
+}
+
+.viewport {
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--r-window);
+}
+
+/* Preso, o trilho se move por transform. `clip` impede que o foco do
+   navegador role este contêiner pelas costas e desalinhe a barra. */
+.stage[data-mode="pinned"] .viewport {
+  overflow: clip;
+}
+
+.track {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(14px, 1.4vw, 22px);
+  height: 100%;
+  will-change: transform;
+}
+
+.card {
+  position: relative;
+  display: grid;
+  flex: 0 0 clamp(470px, 46vw, 740px);
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  height: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--r-window);
+  background: var(--surface);
+  overflow: hidden;
+  transition: border-color var(--dur-mid) linear,
+    background-color var(--dur-mid) linear;
+}
+
+.card:hover,
+.card:focus-within {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+.media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: clamp(22px, 2.4vw, 42px);
+  border-right: 1px solid var(--border);
+  background:
+    radial-gradient(90% 78% at 50% 18%, rgba(85, 206, 255, 0.1), transparent 62%),
+    var(--surface-deep);
+  overflow: hidden;
+}
+
+.index {
+  position: absolute;
+  top: var(--s-4);
+  left: var(--s-4);
+  z-index: 2;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: var(--t-12);
+  letter-spacing: 0.02em;
+}
+
+.badge {
+  position: absolute;
+  top: var(--s-4);
+  right: var(--s-4);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: rgba(7, 18, 32, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--text-2);
+  font-size: var(--t-12);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.badgeDot {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.watermark {
+  position: absolute;
+  bottom: -0.18em;
+  left: 0.12em;
+  z-index: 0;
+  color: rgba(233, 241, 252, 0.035);
+  font-family: var(--font-mono);
+  font-size: clamp(5.5rem, 10vw, 10rem);
+  font-weight: 700;
+  letter-spacing: -0.09em;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.art {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.artIcon {
+  position: relative;
+  z-index: 1;
+  width: min(80%, 280px);
+  height: auto;
+  border-radius: 22%;
+  box-shadow: 0 34px 70px -34px rgba(0, 0, 0, 0.95);
+  transition: transform var(--dur-mid) var(--ease);
+}
+
+/* A mesma órbita do cartão em destaque da home: o ícone ganha escala de
+   prancha em vez de flutuar sozinho no meio de um painel vazio. */
+.halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: min(74%, 340px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 1px solid var(--signal-line);
+  border-radius: 50%;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.halo::before {
+  content: "";
+  position: absolute;
+  inset: 13%;
+  border: 1px dashed rgba(85, 206, 255, 0.14);
+  border-radius: 50%;
+}
+
+.card:hover .artIcon,
+.card:focus-within .artIcon {
+  transform: scale(1.025);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(22px, 2.3vw, 38px);
+  overflow: hidden;
+}
+
+.cardTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.kicker {
+  display: -webkit-box;
+  min-height: 2.7em;
+  overflow: hidden;
+  color: var(--signal);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.year {
+  flex: none;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: var(--t-12);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.cardTitle {
+  display: -webkit-box;
+  margin-top: clamp(12px, 1.5vh, 18px);
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.05vw, 2.1rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.desc {
+  display: -webkit-box;
+  margin-top: clamp(12px, 1.5vh, 18px);
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: clamp(0.83rem, 0.95vw, 0.94rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 9;
+}
+
+.bottom {
+  margin-top: auto;
+  padding-top: clamp(16px, 3vh, 36px);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-deep);
+  color: var(--text-2);
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-top: clamp(12px, 1.6vh, 18px);
+  padding-top: clamp(12px, 1.6vh, 18px);
+  border-top: 1px solid var(--border);
+}
+
+.footLabel {
+  color: var(--text-3);
+  font-size: var(--t-12);
+  line-height: 1.4;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--signal-line);
+  border-radius: var(--r-control);
+  background: var(--signal-soft);
+  color: var(--signal-strong);
+  font-size: var(--t-12);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color var(--dur-fast) linear,
+    border-color var(--dur-fast) linear, background-color var(--dur-fast) linear;
+}
+
+.action:hover,
+.action:focus-visible {
+  border-color: var(--signal);
+  background: rgba(85, 206, 255, 0.16);
+  color: var(--text);
+}
+
+.action svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  transition: transform var(--dur-mid) var(--ease);
+}
+
+.action:hover svg {
+  transform: translateX(3px);
+}
+
+/* Duas leituras do case, compactas dentro do cartão ------------------------ */
+.viewToggle {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 2px;
+  margin-bottom: 10px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--surface-deep);
+}
+
+.viewToggle button {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  color: var(--text-3);
+  font-size: 10px;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) linear,
+    color var(--dur-fast) linear;
+}
+
+.viewToggle button:hover:not([aria-pressed="true"]) {
+  color: var(--text);
+}
+
+.viewToggle button[aria-pressed="true"] {
+  background: var(--surface-3);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.viewToggle button:focus-visible {
+  outline-offset: 1px;
+}
+
+.videoTag {
+  gap: 6px;
+}
+
+.videoDot {
+  width: 0;
+  height: 0;
+  border-top: 3px solid transparent;
+  border-bottom: 3px solid transparent;
+  border-left: 5px solid currentColor;
+}
+
+/* Nota de rodapé depois do trilho ------------------------------------------ */
+.noteWrap {
+  padding-block: 0 clamp(48px, 6vw, 88px);
+}
+
+.noteInner {
+  width: min(var(--content-max), calc(100% - 2 * var(--gutter)));
+  margin-inline: auto;
+  padding-top: var(--s-7);
+  border-top: 1px solid var(--border);
+}
+
+.noteInner :global(.projects__note) {
+  margin-top: 0;
+}
+
+/* Fallback nativo: toque, telas estreitas ou movimento reduzido ----------- */
+.stage[data-mode="native"] .sticky {
+  position: static;
+  height: auto;
+  min-height: 100svh;
+}
+
+.stage[data-mode="native"] .shell {
+  height: auto;
+}
+
+.stage[data-mode="native"] .top {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-5);
+}
+
+.stage[data-mode="native"] .gallery {
+  flex: none;
+  height: min(68svh, 590px);
+  margin-top: 0;
+}
+
+.stage[data-mode="native"] .viewport {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.stage[data-mode="native"] .viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.stage[data-mode="native"] .track {
+  transform: none !important;
+}
+
+.stage[data-mode="native"] .card {
+  flex-basis: min(82vw, 560px);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 0.56fr) minmax(0, 1.44fr);
+  scroll-snap-align: start;
+}
+
+.stage[data-mode="native"] .media {
+  border-right: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.stage[data-mode="native"] .artIcon {
+  width: min(54%, 190px);
+}
+
+.stage[data-mode="native"] .body {
+  padding: var(--s-5);
+}
+
+.stage[data-mode="native"] .cardTitle {
+  font-size: clamp(1.3rem, 4.6vw, 1.7rem);
+  -webkit-line-clamp: 3;
+}
+
+.stage[data-mode="native"] .desc {
+  font-size: var(--t-13);
+  -webkit-line-clamp: 5;
+}
+
+.stage[data-mode="native"] .bottom {
+  padding-top: var(--s-4);
+}
+
+.stage[data-mode="native"] .tags {
+  max-height: 58px;
+  overflow: hidden;
+}
+
+.stage[data-mode="native"] .foot {
+  margin-top: var(--s-3);
+  padding-top: var(--s-3);
+}
+
+/* Toque: alvos maiores nos filtros, no seletor de leitura e no CTA. */
+.stage[data-mode="native"] .viewToggle button {
+  min-height: 34px;
+  padding-inline: 10px;
+}
+
+.stage[data-mode="native"] :global(.segmented__btn) {
+  height: 44px;
+}
+
+.stage[data-mode="native"] .action {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: var(--t-13);
+}
+
+@media (max-height: 900px) {
+  .desc {
+    -webkit-line-clamp: 8;
+  }
+}
+
+@media (max-height: 820px) {
+  .desc {
+    -webkit-line-clamp: 7;
+  }
+}
+
+/* Janelas baixas: o cartão perde ar, nunca linhas no meio de uma frase. */
+@media (max-height: 760px) {
+  .body {
+    padding: var(--s-5);
+  }
+
+  .cardTitle {
+    margin-top: 10px;
+    -webkit-line-clamp: 2;
+  }
+
+  .desc {
+    margin-top: 10px;
+    -webkit-line-clamp: 6;
+  }
+
+  .bottom {
+    padding-top: var(--s-4);
+  }
+
+  .foot {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+
+  .stage[data-mode="native"] .cardTitle {
+    -webkit-line-clamp: 2;
+  }
+}
+
+@media (max-height: 700px) {
+  .desc {
+    -webkit-line-clamp: 5;
+  }
+
+  .stage[data-mode="native"] .desc {
+    -webkit-line-clamp: 4;
+  }
+}
+
+@media (max-height: 660px) {
+  .kicker {
+    min-height: 0;
+  }
+
+  .desc {
+    -webkit-line-clamp: 4;
+  }
+
+  .stage[data-mode="native"] .desc {
+    -webkit-line-clamp: 3;
+  }
+}
+
+@media (max-height: 620px) {
+  .desc {
+    -webkit-line-clamp: 3;
+  }
+
+  .stage[data-mode="native"] .desc {
+    -webkit-line-clamp: 2;
+  }
+}
+
+@media (max-width: 1100px) {
+  .card {
+    flex-basis: clamp(430px, 58vw, 620px);
+  }
+
+  .body {
+    padding: var(--s-5);
+  }
+
+  .foot {
+    gap: var(--s-2);
+  }
+
+  .footLabel {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 11px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .action {
+    min-height: 34px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+}
+
+/* Cartões mais estreitos: o rodapé empilha em vez de espremer o rótulo. */
+@media (max-width: 1320px) {
+  .stage[data-mode="pinned"] .foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-2);
+  }
+}
+
+@media (max-width: 900px) {
+  .stage[data-mode="native"] .shell {
+    padding-block: var(--s-5) var(--s-6);
+  }
+
+  .stage[data-mode="native"] .gallery {
+    height: min(72svh, 620px);
+  }
+}
+
+@media (max-width: 600px) {
+  .sticky {
+    padding-top: var(--header-h);
+  }
+
+  .shell {
+    width: calc(100% - 2 * var(--gutter));
+    padding-block: var(--s-4) var(--s-5);
+  }
+
+  .lead {
+    font-size: var(--t-12);
+  }
+
+  .stage[data-mode="native"] .gallery {
+    height: min(74svh, 620px);
+  }
+
+  .stage[data-mode="native"] .card {
+    flex-basis: 84vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .artIcon,
+  .action,
+  .action svg,
+  .viewToggle button {
+    transition: none;
+  }
+}

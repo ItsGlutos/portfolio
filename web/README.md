@@ -25,7 +25,7 @@ npm run lint         # oxlint
 
 - **Conteúdo tipado.** Projetos, contatos, fatos e ferramentas vivem em `content/`, com tipos discriminados. Os contadores do filtro (`05/03/02`) passaram a ser derivados do array — não existe mais número digitado à mão que possa divergir dos cartões.
 - **Duas leituras do PagFlow.** O cartão em destaque alterna entre a explicação **gerencial** (padrão, para recrutadores e público não técnico) e a **técnica**, trocando também as tags. A troca usa abas ARIA com setas/Home/End, lembra a escolha em `localStorage` e mantém os dois textos no HTML; os painéis dividem a mesma célula de grid, então a altura do cartão não pula.
-- **Componentes com estado no React.** Filtro, menu, céu, leituras do PagFlow, inclinação do retrato e aviso mobile são componentes/hooks; o `site.js` global de 295 linhas não existe mais.
+- **Componentes com estado no React.** Filtro, menu, céu, leituras do case e inclinação do retrato são componentes/hooks; o `site.js` global de 295 linhas não existe mais.
 - **Estrela cadente.** O céu ganhou uma passagem rara: um dos ✦ se desgarra, atravessa o céu em ~0,7 s e some. A frequência é controlada em `lib/starfield.ts` (`METEOR_FIRST`, `METEOR_GAP`, `METEOR_PAIR_CHANCE`): a primeira vem depois de 8–13 s, as seguintes esperam 34–76 s, e em 18% das vezes uma segunda passa logo atrás. Com reduced motion, nenhuma passa.
 - **Céu em Canvas isolado.** `lib/starfield.ts` é lógica pura (semente fixa, 25 fps, constelação); `SkyCanvas` só liga ao ciclo de vida. Dá para testar e trocar por WebGL sem tocar no resto. O céu continua a 25 fps; só a cadente sobe para 60 fps enquanto atravessa, para o rastro não picotar.
 - **Glow orbital no clique.** Segurar o botão esquerdo no fundo do site acende um glow ciano e uma estrela de quatro pontas passa a orbitar o cursor, com rastro. Ao soltar, tudo desacelera e some. O gesto só nasce fora de elementos interativos (links, botões, campos, abas, vídeo, diálogos); `lib/cursorComet.ts` é lógica pura de Canvas e `components/sky/CursorComet.tsx` só filtra o alvo e liga os eventos. Com reduced motion, resta o glow — sem órbita.
@@ -53,15 +53,14 @@ app/
 components/
   layout/               Header (+ menu mobile), Footer, ScrollProgress
   sections/             Hero, About, Projects, Contact
-  projects/             ProjectsBrowser (filtro), ProjectCard, ProjectArt, ProjectViews (visões), ProjectCta (aviso mobile), ProjectVideoSlot (demo)
+  projects/             ProjectsBrowser (filtro), ProjectCard, ProjectArt, ProjectViews (visões), ProjectCta (link do case), ProjectVideoSlot (demo)
   ui/                   ícones, PortraitTilt (inclinação do retrato)
   sky/                  SkyCanvas · CursorComet · BatConstellation (divisor)
   motion/               MotionRoot (Lenis), RevealRoot (revelação)
-content/                profile.ts · projects.ts  (fonte única; inclui o aviso do PagFlow)
+content/                profile.ts · projects.ts  (fonte única)
 lib/                    starfield, cursorComet, useInView, useReducedMotion, asset (basePath), site (URL/prévia), cn
 scripts/build-pages.mjs build da prévia do GitHub Pages (basePath + noindex + .nojekyll)
 public/assets/          marca, ícones dos cases (PagFlow e Frete Líquido)
-public/pagflow/         réplica atual, intacta (fase 5 reescreve em React)
 vercel.json             headers, cache e trailingSlash do deploy real
 DEPLOY.md               passo a passo de GitHub Pages (prévia) e Vercel (produção)
 ```
@@ -82,10 +81,6 @@ A versão mobile foi revisada para parecer intencional, não um desktop encolhid
 - **Legibilidade.** A escala não desce de 11 px: rótulos e legendas ficam em 12 px, tags em 12 px e as legendas de prancha (figura, índice, ano) em 11 px.
 - **Paisagem.** Em telas com até 480 px de altura, o título do hero encolhe e o
   conteúdo principal cabe na primeira dobra.
-- **Aviso do PagFlow.** A réplica é uma janela de desktop 1280 × 960; a 390 px
-  ela cai para ~27%. Além da nota no cartão, tocar em “Abrir o app interativo”
-  no celular abre um `<dialog>` nativo (foco preso, `Esc`, backdrop) que explica
-  o limite e deixa continuar. No desktop, nada muda: o link abre em nova aba.
 
 ### Revelação no scroll (leia antes de mexer)
 
@@ -109,7 +104,7 @@ Com o export servido (`python tools/serve_out.py 4300`, a partir da raiz):
 
 ```bash
 python tools/qa_next.py        # filtro, contagens, menu, Esc/foco/inert, âncoras, reduced motion, metas
-python tools/a11y_next.py      # axe-core (WCAG 2.1 AA + best practices) na home e no PagFlow
+python tools/a11y_next.py      # axe-core (WCAG 2.1 AA + best practices) na home
 python tools/vitals_next.py    # FCP, LCP, CLS, TBT e peso transferido
 ```
 
@@ -138,13 +133,9 @@ produção usa o domínio do projeto, preview marca `noindex`. O `og.png` é ger
 no build em `/og.png` (com extensão, para o content-type sair certo em qualquer
 host).
 
-O site do PagFlow (`public/pagflow/`) é copiado como está e responde em
-`/pagflow/` — com link relativo, funciona tanto na raiz quanto em subpasta.
-
 ## Limites conhecidos / próximos passos
 
 - **P4 — cases como páginas.** `app/projetos/[slug]/page.tsx` com `generateStaticParams`, narrativa por projeto e MDX para os artigos. Hoje os projetos são cartões na home.
-- **P5 — PagFlow em React.** A réplica continua estática em `public/pagflow/`; reescrever exige separar o tema engine (12 temas) do DOM imperativo. No celular ela é uma janela de desktop reduzida: o site avisa (nota + diálogo) em vez de tentar responsivizar a réplica.
 - **CSS em módulos.** O CSS foi portado inteiro para `app/globals.css` (mesmas classes) para garantir paridade pixel a pixel. A divisão em CSS Modules por componente é refatoração segura, mas ainda não feita.
 - **Peso de JS.** O runtime do Next/React e o céu em canvas concentram o peso; o total transferido segue menor que o do site antigo porque as fontes encolheram 80%.
 - **`file://`.** Não abre mais por duplo clique — decisão validada com build estático em servidor.

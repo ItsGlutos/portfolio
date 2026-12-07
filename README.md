@@ -1,6 +1,6 @@
 # gutoexplorer — portfólio
 
-Este é o site do **gutoexplorer**, meu portfólio. Sou **Gustavo Pinheiro**, profissional de dados com foco em análise, melhoria de processos e apoio à decisão. Na página apresento minha trajetória, cinco trabalhos — três casos e dois artigos publicados no Medium — e meus canais de contato. O primeiro projeto em destaque é o **PagFlow**, com um estudo de caso interativo.
+Este é o site do **gutoexplorer**, meu portfólio. Sou **Gustavo Pinheiro**, profissional de dados com foco em análise, melhoria de processos e apoio à decisão. Na página apresento minha trajetória, cinco trabalhos — três casos e dois artigos publicados no Medium — e meus canais de contato. O primeiro projeto em destaque é o **PagFlow**, apresentado em duas leituras.
 
 Para o tema, escolhi o **Céu Estrelado**: gradiente noturno, estrelas em canvas, um azul de ação (`--accent`) e um azul celeste de marca (`--celeste`).
 
@@ -35,14 +35,13 @@ web/                          o site (Next.js + React + TypeScript)
   content/                    profile.ts · projects.ts (fonte única do conteúdo)
   lib/                        starfield, hooks, asset (basePath), URL do site
   public/assets/              marca e ícone do PagFlow
-  public/pagflow/             réplica interativa do app PagFlow (servida em /pagflow/)
   scripts/build-pages.mjs     build da prévia do GitHub Pages
   DEPLOY.md                   passo a passo de GitHub Pages e Vercel
 docs/react/                   estudo da migração, resultado e prévias
 tools/
   serve_out.py                serve web/out (simula a subpasta do Pages com --base)
-  qa_next.py                  QA do export: filtro, menu, âncoras, aviso mobile, metas
-  a11y_next.py                axe-core na home, no PagFlow e no diálogo de mobile
+  qa_next.py                  QA do export: filtro, menu, âncoras, metas
+  a11y_next.py                axe-core na home
   vitals_next.py              FCP, LCP, CLS, TBT e peso transferido
   mobile_audit.py             auditoria mobile: rolagem horizontal, alvos < 44 px e capturas
 .github/workflows/pages.yml   prévia do site no GitHub Pages
@@ -50,11 +49,10 @@ tools/
 
 ## O que editar
 
-1. **Conteúdo** — `web/content/profile.ts` (nome, contato, fatos, ferramentas) e `web/content/projects.ts` (projetos, tags, categorias, anos e o aviso do PagFlow). Os contadores do filtro são derivados do array, não digitados à mão.
+1. **Conteúdo** — `web/content/profile.ts` (nome, contato, fatos, ferramentas) e `web/content/projects.ts` (projetos, tags, categorias e anos). Os contadores do filtro são derivados do array, não digitados à mão.
 2. **Textos das seções** — `web/components/sections/` (Hero, About, Projects, Contact). Meu nome de marca é `gutoexplorer`; o retrato é a logo.
 3. **Visual** — tokens e CSS em `web/app/globals.css`. As fontes (Space Grotesk e JetBrains Mono, WOFF2 com subset) ficam em `web/lib/fonts/`.
 4. **Céu e movimento** — `web/lib/starfield.ts` (semente fixa, 25 fps, constelação, estrela cadente) e `web/components/motion/` (Lenis sob demanda).
-5. **Réplica do PagFlow** — `web/public/pagflow/` é copiada como está; o site apenas linka para ela.
 
 ## Como me posiciono e escrevo o conteúdo
 
@@ -70,19 +68,11 @@ tools/
 
 ## Case PagFlow
 
-O PagFlow é um app desktop em PyQt6 que consolida extratos de pagamento do SAP em um único `.xlsx`. No site o apresento em dois lugares: no cartão em destaque da home e na réplica interativa em `/pagflow/`.
+O PagFlow é um app desktop em PyQt6 que consolida extratos de pagamento do SAP em um único `.xlsx`. No site ele aparece como cartão em destaque na home; o produto, o download e os detalhes ficam no site oficial, em <https://pagflow-coral.vercel.app/>.
 
 O cartão traz **duas leituras** do mesmo case, escolhidas por abas: **Gerencial** (padrão), para recrutadores e quem não é técnico, e **Técnica**, para desenvolvedores e analistas. A troca muda texto e tags no próprio cartão, sem sair da home; a última escolha fica em `localStorage` (`pagflow:view`) e os dois textos permanecem no HTML — o inativo só é escondido visualmente, para SEO e para a altura não pular. A copy das duas visões vive em `views`, em `web/content/projects.ts`.
 
-A réplica é a interface inteira em HTML, CSS e canvas, no tamanho real da janela (1280 × 960, escalada para caber), com as duas telas (**Gerar Excel** e **Envio de e-mails**), os **doze temas** (Escuro, Claro, Graduation, Ozzy, Lana Del Rey, Açaí, Vaporwave, Alien, Wolverine, Flower Boy, Natal e Leila), as **Configurações** com cinco abas e desbloqueio por código, a **revisão de envio** e as caixas de mensagem do app.
-
-Nada operacional funciona: nenhum arquivo é lido, gerado ou enviado. Os botões de pasta preenchem caminhos de exemplo, “Gerar Excel” simula o processamento e “Preparar envios” abre a revisão com dados de demonstração. O par corporativo **GrupoSC** ficou de fora.
-
 Como o app é privado, o código-fonte do PyQt não está neste repositório.
-
-### Aviso de mobile
-
-A réplica é uma janela de desktop (1280 × 960). Em tela pequena ela cai para ~27% do tamanho original: texto ilegível e controles fora de alcance. Por isso o site avisa em dois momentos: uma nota no cartão em destaque (até 900 px) e, ao tocar em “Abrir o app interativo”, um `<dialog>` nativo que explica o limite e deixa continuar. A própria réplica também mostra um aviso no topo em telas de até 900 px.
 
 ## Acessibilidade e desempenho
 
@@ -99,7 +89,7 @@ Com o export servido (`python tools/serve_out.py 4300`):
 
 ```bash
 python tools/qa_next.py      # filtro, contagens, menu, Esc/foco/inert, âncoras, reduced motion, metas
-python tools/a11y_next.py    # axe-core (WCAG 2.1 AA + best practices) na home e no PagFlow
+python tools/a11y_next.py    # axe-core (WCAG 2.1 AA + best practices) na home
 python tools/vitals_next.py  # FCP, LCP, CLS, TBT e peso transferido
 python tools/mobile_audit.py --sections  # rolagem horizontal, alvos < 44 px e capturas
 ```

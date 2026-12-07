@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Project } from "@/content/projects";
-import { padIndex, pagflowNotice } from "@/content/projects";
+import { padIndex } from "@/content/projects";
 import { asset } from "@/lib/asset";
 import {
   ArrowRight,
@@ -76,7 +76,6 @@ export function ProjectCard({ project, number, delay }: ProjectCardProps) {
             href={project.cta.href}
             label={project.cta.label}
             projectTitle={project.title}
-            notice={project.cta.notice ? pagflowNotice : undefined}
           />
           <p className="project__meta">
             <span>{project.meta}</span>

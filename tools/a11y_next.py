@@ -16,7 +16,7 @@ from selenium.webdriver.edge.options import Options
 
 BASE = "http://127.0.0.1:4300"
 AXE = Path(__file__).resolve().parent.parent / "web" / "node_modules" / "axe-core" / "axe.min.js"
-PAGES = [("/", "home"), ("/pagflow/", "pagflow")]
+PAGES = [("/", "home")]
 
 
 def driver(width: int = 1440, height: int = 900):
@@ -35,17 +35,11 @@ def driver(width: int = 1440, height: int = 900):
     return d
 
 
-def audit(path: str, label: str, width: int, height: int, open_dialog: bool = False) -> list[dict]:
+def audit(path: str, label: str, width: int, height: int) -> list[dict]:
     d = driver(width, height)
     try:
         d.get(BASE + path)
         time.sleep(2.5)
-        if open_dialog:
-            # O aviso de mobile do PagFlow só existe com o <dialog> aberto.
-            d.execute_script(
-                "document.querySelector('.project__cta')?.click()"
-            )
-            time.sleep(0.8)
         d.execute_script(AXE.read_text(encoding="utf-8"))
         result = d.execute_async_script(
             """
@@ -80,7 +74,6 @@ def main() -> int:
     for path, label in PAGES:
         for width, height in ((1440, 900), (390, 844)):
             problems += len(audit(path, label, width, height))
-    problems += len(audit("/", "home+dialog", 390, 844, open_dialog=True))
     print()
     if problems:
         print("FALHA: existem violações graves.")

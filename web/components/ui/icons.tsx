@@ -102,15 +102,6 @@ export function ClockIcon(props: IconProps) {
   );
 }
 
-export function MonitorIcon(props: IconProps) {
-  return (
-    <StrokeIcon {...props}>
-      <rect x="3" y="4" width="18" height="12" rx="2" />
-      <path d="M8 20h8M12 16v4" />
-    </StrokeIcon>
-  );
-}
-
 export function InfoIcon(props: IconProps) {
   return (
     <StrokeIcon {...props}>

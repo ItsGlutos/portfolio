@@ -15,7 +15,7 @@ type BaseProject = {
   categories: readonly Category[];
 };
 
-/** Leitura do PagFlow: o mesmo case em duas profundidades. */
+/** Leitura de um case: o mesmo conteúdo em duas profundidades. */
 export type ProjectView = {
   label: string;
   description: string;
@@ -38,8 +38,6 @@ export type ShowcaseProject = Omit<BaseProject, "description" | "tags"> & {
     label: string;
     href: string;
     external: boolean;
-    /** Aviso de prévia desktop (só o PagFlow precisa). */
-    notice?: boolean;
   };
   meta: string;
   badge: string;
@@ -81,24 +79,23 @@ export const projects: readonly Project[] = [
       technical: {
         label: "Técnica",
         description:
-          "App desktop em Python/PyQt6. Lê os extratos FBL1N e REL_LOG do SAP, cruza com a planilha de contatos das transportadoras, consolida e formata o .xlsx; o envio usa o Outlook Desktop local, com anexos e blocos condicionais por tipo de documento. Arquitetura local, sem backend, telemetria ou persistência de dados do usuário. A demo no navegador é uma réplica visual em HTML/CSS/JS: simula a interface, não processa arquivos.",
+          "App desktop em Python/PyQt6. Lê os extratos FBL1N e REL_LOG do SAP, cruza com a planilha de contatos das transportadoras, consolida e formata o .xlsx; o envio usa o Outlook Desktop local, com anexos e blocos condicionais por tipo de documento. Arquitetura local, sem backend, telemetria ou persistência de dados do usuário. O site oficial reúne a apresentação do produto e o instalador para Windows.",
         tags: ["Python", "PyQt6", "SAP", "Outlook"],
       },
     },
     year: "2026",
     categories: ["automacao"],
     cta: {
-      label: "Abrir o app interativo",
-      href: "pagflow/",
+      label: "Abrir o site oficial",
+      href: "https://pagflow-coral.vercel.app/",
       external: true,
-      notice: true,
     },
-    badge: "Demo ao vivo",
+    badge: "Site oficial",
     icon: {
       src: "/assets/projects/pagflow-icon.svg",
       alt: "Ícone oficial do PagFlow: cifrão escuro sobre uma seta circular azul, em um quadrado arredondado azul-marinho.",
     },
-    meta: "12 temas · sem instalação",
+    meta: "Download para Windows · sem conta",
   },
   {
     kind: "showcase",
@@ -199,23 +196,6 @@ export const projects: readonly Project[] = [
     foot: "Experiência profissional",
   },
 ];
-
-/**
- * Aviso de mobile da prévia do PagFlow.
- *
- * O app real é uma janela PyQt6 de 1280 × 960. A réplica escala para caber em
- * qualquer tela, mas a 390 px de largura fica em ~27%: o texto deixa de ser
- * legível e os controles ficam fora de alcance. O aviso aparece no cartão e,
- * no celular, num diálogo antes de abrir — sem esconder a demo de ninguém.
- */
-export const pagflowNotice = {
-  hint: "Feito para desktop — no celular pode falhar.",
-  label: "Aviso · prévia desktop",
-  title: "O PagFlow é um app de desktop",
-  body: "A prévia reproduz uma janela de 1280 × 960. No celular ela fica reduzida e pode apresentar erros: textos ilegíveis, controles fora de alcance e rolagem lateral. Para avaliar a experiência completa, abra em um computador.",
-  confirm: "Abrir no celular",
-  cancel: "Agora não",
-} as const;
 
 export type FilterKey = "todos" | Category;
 

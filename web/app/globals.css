@@ -124,7 +124,9 @@ body {
   line-height: var(--lh-body);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  overflow-x: hidden;
+  /* `clip` corta o eixo X sem transformar o body em contêiner de rolagem,
+     o que quebraria o `position: sticky` da seção de projetos. */
+  overflow-x: clip;
 }
 
 /* O céu fica numa camada fixa própria: `background-attachment: fixed` no iOS
@@ -1438,7 +1440,7 @@ html:not([data-hydrated]) .header__glass {
   transform: translateX(3px);
 }
 
-/* Vitrine PagFlow: cartão maior, clicável -------------------------------- */
+/* Vitrine do case: cartão maior, com CTA próprio -------------------------- */
 .project--showcase {
   background: var(--surface);
 }
@@ -1776,25 +1778,6 @@ html:not([data-hydrated]) .header__glass {
 
 .projects__note a:hover {
   color: var(--signal);
-}
-
-/* Aviso do PagFlow no cartão: só quando a prévia realmente encolhe. */
-.project__notice {
-  display: none;
-  align-items: flex-start;
-  gap: var(--s-2);
-  margin-top: var(--s-3);
-  color: var(--text-3);
-  font-size: var(--t-12);
-  line-height: 1.45;
-}
-
-.project__notice svg {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  margin-top: 1px;
-  color: var(--text-3);
 }
 
 /* Vídeo de demonstração do case ------------------------------------------ */
@@ -2162,108 +2145,6 @@ html:not([data-hydrated]) .header__glass {
   }
 }
 
-/* Diálogo do aviso da prévia no celular ---------------------------------- */
-.pagflow-dialog {
-  width: min(430px, calc(100vw - 28px));
-  max-width: none;
-  max-height: calc(100svh - 28px);
-  margin: auto;
-  padding: 0;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r-window);
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: var(--shadow-float);
-  overflow: hidden;
-}
-
-.pagflow-dialog::backdrop {
-  background: rgba(4, 10, 18, 0.74);
-  -webkit-backdrop-filter: blur(6px) saturate(120%);
-  backdrop-filter: blur(6px) saturate(120%);
-}
-
-.pagflow-dialog[open] {
-  animation: dialog-in var(--dur-mid) var(--ease);
-}
-
-@keyframes dialog-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.pagflow-dialog__inner {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
-  max-height: inherit;
-  padding: var(--s-5);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.pagflow-dialog__head {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-}
-
-.pagflow-dialog__icon {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-control);
-  background: var(--signal-soft);
-  color: var(--signal);
-}
-
-.pagflow-dialog__icon svg {
-  width: 18px;
-  height: 18px;
-}
-
-.pagflow-dialog__label {
-  flex: 1;
-  color: var(--text-3);
-  font-size: var(--t-12);
-}
-
-.pagflow-dialog h2 {
-  font-family: var(--font-display);
-  font-size: var(--t-20);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  text-wrap: balance;
-}
-
-.pagflow-dialog p {
-  color: var(--text-2);
-  font-size: var(--t-14);
-  line-height: 1.6;
-}
-
-.pagflow-dialog__actions {
-  display: grid;
-  gap: var(--s-2);
-  margin-top: var(--s-1);
-}
-
-.pagflow-dialog__actions .btn {
-  width: 100%;
-  justify-content: center;
-}
-
-.pagflow-dialog:focus,
 .mobile-nav:focus {
   outline: none;
 }
@@ -2418,10 +2299,6 @@ html:not([data-hydrated]) .header__glass {
     border-top: 1px solid var(--border);
     padding: var(--s-4) var(--s-5);
     text-align: left;
-  }
-
-  .project__notice {
-    display: flex;
   }
 
   /* Link no meio do parágrafo: o padding inline aumenta o alvo de toque sem
