@@ -112,18 +112,18 @@ export const projects: readonly Project[] = [
       technical: {
         label: "Técnica",
         description:
-          "Aplicação Node sem dependências orquestra dois motores Spring Boot oficiais da Receita: regime regular (8080) e Simples Nacional (8082), ambos Java 25 sobre um SQLite compartilhado versionado com Flyway. O app monta o item de CT-e (NBS 105011220, cClassTrib 000001), escolhe o motor pelo regime do transportador e trata o destaque como teto do crédito; nenhuma alíquota é reimplementada. A vitrine é React 19 + Vite no GitHub Pages; o app desktop é .NET 8 + Avalonia.",
+          "Aplicação Node sem dependências orquestra dois motores Spring Boot oficiais da Receita: regime regular (8080) e Simples Nacional (8082), ambos Java 25 sobre um SQLite compartilhado versionado com Flyway. O app monta o item de CT-e (NBS 105011220, cClassTrib 000001), escolhe o motor pelo regime do transportador e trata o destaque como teto do crédito; nenhuma alíquota é reimplementada. A vitrine é React 19 + Vite na Vercel; o app desktop é .NET 8 + Avalonia.",
         tags: ["Node.js", "Spring Boot", "Java 25", "React", "Avalonia"],
       },
     },
     year: "2026",
     categories: ["dados", "automacao"],
     cta: {
-      label: "Abrir o site do projeto",
-      href: "https://itsglutos.github.io/frete-liquido/",
+      label: "Abrir o site oficial",
+      href: "https://frete-liquido.vercel.app/",
       external: true,
     },
-    badge: "Site publicado",
+    badge: "Site oficial",
     icon: {
       src: "/assets/projects/frete-liquido-icon.svg",
       alt: "Ícone do Frete Líquido: um caminhão prata sob uma gota azul, sobre fundo azul-marinho.",
@@ -135,7 +135,7 @@ export const projects: readonly Project[] = [
       // src: "/assets/projects/frete-liquido-demo.mp4",
       // poster: "/assets/projects/frete-liquido-demo-poster.jpg",
     },
-    meta: "GitHub Pages · app desktop",
+    meta: "Vercel · app desktop",
   },
   {
     kind: "reading",
