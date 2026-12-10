@@ -1605,7 +1605,7 @@ html:not([data-hydrated]) .header__glass {
   height: 100%;
 }
 
-/* PagFlow: ícone oficial no lugar da captura de tela */
+/* Cases publicados: ícone oficial no lugar da captura de tela */
 .project__thumb--icon {
   display: grid;
   place-items: center;

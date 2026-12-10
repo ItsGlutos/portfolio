@@ -1,40 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="fl-title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="fl-title fl-desc">
   <title id="fl-title">Frete Líquido</title>
-  <defs>
-    <linearGradient id="fl-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0b1b2b"/>
-      <stop offset="1" stop-color="#163650"/>
-    </linearGradient>
-    <linearGradient id="fl-drop" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#9ce7ff"/>
-      <stop offset="1" stop-color="#2fa8d8"/>
-    </linearGradient>
-  </defs>
+  <desc id="fl-desc">Logo oficial do Frete Líquido: uma gota laranja entre traços brancos que desenham as iniciais, sobre fundo escuro.</desc>
 
-  <rect width="512" height="512" rx="116" fill="url(#fl-bg)"/>
-  <circle cx="256" cy="256" r="178" fill="none" stroke="#24445f" stroke-width="2"/>
+  <rect width="512" height="512" fill="#0B0E14" />
 
-  <path
-    d="M356 112c0 0-58 76-58 118a58 58 0 0 0 116 0c0-42-58-118-58-118z"
-    fill="url(#fl-drop)"
-  />
+  <g fill="#F4F6F9">
+    <path d="M 92 165 H 42 V 353 H 92 V 329 H 68 V 189 H 92 Z" />
+    <path d="M 332 165 H 382 V 353 H 332 V 329 H 356 V 189 H 332 Z" />
+  </g>
 
-  <path d="M84 390h344" stroke="#24445f" stroke-width="6" stroke-linecap="round"/>
-  <path
-    d="M110 390h38M190 390h38M270 390h38M350 390h38"
-    stroke="#55ceff"
-    stroke-width="6"
-    stroke-linecap="round"
-    opacity=".55"
-  />
+  <path d="M 212 97 C 238 147, 284 223, 284 281 A 72 72 0 0 1 140 281 C 140 223, 186 147, 212 97 Z" fill="#FF6B1A" />
 
-  <g>
-    <rect x="84" y="266" width="198" height="94" rx="16" fill="#e7f0f7"/>
-    <path d="M282 296h44l38 38v26h-82z" fill="#c7d7e4"/>
-    <rect x="296" y="306" width="34" height="26" rx="6" fill="#0b1b2b"/>
-    <circle cx="142" cy="368" r="26" fill="#0b1b2b" stroke="#e7f0f7" stroke-width="8"/>
-    <circle cx="300" cy="368" r="26" fill="#0b1b2b" stroke="#e7f0f7" stroke-width="8"/>
-    <circle cx="142" cy="368" r="7" fill="#55ceff"/>
-    <circle cx="300" cy="368" r="7" fill="#55ceff"/>
+  <path d="M 382 201 H 422 L 434 261 H 460 V 344 H 440" fill="none" stroke="#F4F6F9" stroke-width="18" stroke-linecap="square" stroke-linejoin="miter" />
+
+  <g fill="none" stroke="#F4F6F9" stroke-width="20" stroke-linecap="butt">
+    <path d="M 52 377 A 28 28 0 0 0 108 377" />
+    <path d="M 316 377 A 28 28 0 0 0 372 377" />
   </g>
 </svg>

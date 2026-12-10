@@ -126,7 +126,7 @@ export const projects: readonly Project[] = [
     badge: "Site oficial",
     icon: {
       src: "/assets/projects/frete-liquido-icon.svg",
-      alt: "Ícone do Frete Líquido: um caminhão prata sob uma gota azul, sobre fundo azul-marinho.",
+      alt: "Logo oficial do Frete Líquido: uma gota laranja entre traços brancos que desenham as iniciais, sobre fundo escuro.",
     },
     video: {
       label: "Vídeo de demonstração",
