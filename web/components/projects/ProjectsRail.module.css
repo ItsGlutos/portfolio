@@ -9,6 +9,17 @@
   background: transparent;
 }
 
+/* Sonda de 1rem: o ResizeObserver avisa quando o tamanho-base da fonte muda. */
+.probe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1rem;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .sticky {
   position: sticky;
   top: 0;
@@ -229,6 +240,13 @@
   overflow: hidden;
 }
 
+/* Os blocos de texto não encolhem: se o conteúdo não couber na altura presa,
+   a caixa precisa transbordar (e o modo nativo assume) em vez de fatiar o
+   título ou espremer a descrição em uma linha e meia. */
+.body > * {
+  flex-shrink: 0;
+}
+
 .cardTop {
   display: flex;
   align-items: baseline;
@@ -444,9 +462,12 @@
   gap: var(--s-5);
 }
 
+/* No toque, em telas estreitas e com texto ampliado o cartão cresce com o
+   próprio conteúdo: toda a descrição, o título inteiro e as tags ficam
+   visíveis, e a galeria acompanha o cartão mais alto. */
 .stage[data-mode="native"] .gallery {
   flex: none;
-  height: min(68svh, 590px);
+  height: auto;
   margin-top: 0;
 }
 
@@ -469,11 +490,13 @@
 .stage[data-mode="native"] .card {
   flex-basis: min(82vw, 560px);
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 0.56fr) minmax(0, 1.44fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  height: auto;
   scroll-snap-align: start;
 }
 
 .stage[data-mode="native"] .media {
+  aspect-ratio: 16 / 10;
   border-right: 0;
   border-bottom: 1px solid var(--border);
 }
@@ -484,16 +507,28 @@
 
 .stage[data-mode="native"] .body {
   padding: var(--s-5);
+  overflow: visible;
+}
+
+.stage[data-mode="native"] .kicker {
+  display: block;
+  min-height: 0;
+  overflow: visible;
+  -webkit-line-clamp: unset;
 }
 
 .stage[data-mode="native"] .cardTitle {
+  display: block;
+  overflow: visible;
   font-size: clamp(1.3rem, 4.6vw, 1.7rem);
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: unset;
 }
 
 .stage[data-mode="native"] .desc {
-  font-size: var(--t-13);
-  -webkit-line-clamp: 5;
+  display: block;
+  overflow: visible;
+  font-size: var(--t-14);
+  -webkit-line-clamp: unset;
 }
 
 .stage[data-mode="native"] .bottom {
@@ -501,8 +536,8 @@
 }
 
 .stage[data-mode="native"] .tags {
-  max-height: 58px;
-  overflow: hidden;
+  max-height: none;
+  overflow: visible;
 }
 
 .stage[data-mode="native"] .foot {
@@ -512,8 +547,9 @@
 
 /* Toque: alvos maiores nos filtros, no seletor de leitura e no CTA. */
 .stage[data-mode="native"] .viewToggle button {
-  min-height: 34px;
-  padding-inline: 10px;
+  min-height: 44px;
+  padding-inline: 14px;
+  font-size: var(--t-12);
 }
 
 .stage[data-mode="native"] :global(.segmented__btn) {
@@ -526,107 +562,64 @@
   font-size: var(--t-13);
 }
 
+/* Janelas baixas: só o modo preso aperta a leitura. No nativo o cartão
+   cresce com o conteúdo, então não há clamp a reduzir. */
 @media (max-height: 900px) {
-  .desc {
+  .stage[data-mode="pinned"] .desc {
     -webkit-line-clamp: 8;
   }
 }
 
 @media (max-height: 820px) {
-  .desc {
+  .stage[data-mode="pinned"] .desc {
     -webkit-line-clamp: 7;
   }
 }
 
-/* Janelas baixas: o cartão perde ar, nunca linhas no meio de uma frase. */
 @media (max-height: 760px) {
-  .body {
+  .stage[data-mode="pinned"] .body {
     padding: var(--s-5);
   }
 
-  .cardTitle {
+  .stage[data-mode="pinned"] .cardTitle {
     margin-top: 10px;
     -webkit-line-clamp: 2;
   }
 
-  .desc {
+  .stage[data-mode="pinned"] .desc {
     margin-top: 10px;
     -webkit-line-clamp: 6;
   }
 
-  .bottom {
+  .stage[data-mode="pinned"] .bottom {
     padding-top: var(--s-4);
   }
 
-  .foot {
+  .stage[data-mode="pinned"] .foot {
     margin-top: 10px;
     padding-top: 10px;
-  }
-
-  .stage[data-mode="native"] .cardTitle {
-    -webkit-line-clamp: 2;
   }
 }
 
 @media (max-height: 700px) {
-  .desc {
+  .stage[data-mode="pinned"] .desc {
     -webkit-line-clamp: 5;
-  }
-
-  .stage[data-mode="native"] .desc {
-    -webkit-line-clamp: 4;
   }
 }
 
 @media (max-height: 660px) {
-  .kicker {
+  .stage[data-mode="pinned"] .kicker {
     min-height: 0;
   }
 
-  .desc {
+  .stage[data-mode="pinned"] .desc {
     -webkit-line-clamp: 4;
-  }
-
-  .stage[data-mode="native"] .desc {
-    -webkit-line-clamp: 3;
   }
 }
 
 @media (max-height: 620px) {
-  .desc {
+  .stage[data-mode="pinned"] .desc {
     -webkit-line-clamp: 3;
-  }
-
-  .stage[data-mode="native"] .desc {
-    -webkit-line-clamp: 2;
-  }
-}
-
-@media (max-width: 1100px) {
-  .card {
-    flex-basis: clamp(430px, 58vw, 620px);
-  }
-
-  .body {
-    padding: var(--s-5);
-  }
-
-  .foot {
-    gap: var(--s-2);
-  }
-
-  .footLabel {
-    display: -webkit-box;
-    overflow: hidden;
-    font-size: 11px;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-
-  .action {
-    min-height: 34px;
-    padding: 0 10px;
-    font-size: 11px;
   }
 }
 
@@ -642,10 +635,6 @@
 @media (max-width: 900px) {
   .stage[data-mode="native"] .shell {
     padding-block: var(--s-5) var(--s-6);
-  }
-
-  .stage[data-mode="native"] .gallery {
-    height: min(72svh, 620px);
   }
 }
 
@@ -663,12 +652,21 @@
     font-size: var(--t-12);
   }
 
-  .stage[data-mode="native"] .gallery {
-    height: min(74svh, 620px);
-  }
-
   .stage[data-mode="native"] .card {
     flex-basis: 84vw;
+  }
+
+  /* Na largura de um telefone o rodapé do cartão vira pilha e a ação ocupa a
+     linha inteira, em vez de cortar o rótulo para caber ao lado do botão. */
+  .stage[data-mode="native"] .foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-3);
+  }
+
+  .stage[data-mode="native"] .action {
+    justify-content: center;
+    width: 100%;
   }
 }
 

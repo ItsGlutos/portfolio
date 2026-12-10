@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -26,13 +27,19 @@ import styles from "./ProjectsRail.module.css";
  * Projetos em trilho horizontal.
  *
  * Em telas largas a seção fica presa por uma altura extra e a rolagem vertical
- * move o trilho no eixo X. Fora disso (toque, telas estreitas ou
- * `prefers-reduced-motion`), o mesmo trilho vira um carrossel nativo com snap.
+ * move o trilho no eixo X. Fora disso (toque, telas estreitas, texto ampliado
+ * ou `prefers-reduced-motion`), o mesmo trilho vira um carrossel nativo com
+ * snap, e o cartão cresce com o próprio conteúdo.
  * A única barra de progresso é a global, no cabeçalho.
  */
 
 type Mode = "pinned" | "native";
 type ViewKey = "managerial" | "technical";
+
+/* A medida do transbordo precisa acontecer antes da pintura: no servidor não
+   há layout, então o efeito comum basta. */
+const useClientLayoutEffect =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 type CardModel = {
   key: string;
@@ -173,7 +180,7 @@ function ProjectSlide({ card }: { card: CardModel }) {
         <CardMedia project={card.media} />
       </div>
 
-      <div className={styles.body}>
+      <div className={styles.body} data-project-body>
         <div className={styles.cardTop}>
           <p className={styles.kicker}>{card.kicker}</p>
           <span className={styles.year}>{card.year}</span>
@@ -182,7 +189,9 @@ function ProjectSlide({ card }: { card: CardModel }) {
         <h3 className={styles.cardTitle} id={`project-${card.key}`}>
           {card.title}
         </h3>
-        <p className={styles.desc}>{description}</p>
+        <p className={styles.desc} data-project-desc>
+          {description}
+        </p>
 
         <div className={styles.bottom}>
           {showcase && (
@@ -260,11 +269,19 @@ function scrollBehavior(): ScrollBehavior {
 export function ProjectsRail({ children }: { children?: ReactNode }) {
   const [filter, setFilter] = useState<FilterKey>("todos");
   const [mode, setMode] = useState<Mode>("native");
+  const [cramped, setCramped] = useState(false);
+
+  /* Preso só vale se a altura da janela comporta o cartão de duas colunas.
+     Com texto ampliado (preferência de fonte do navegador) o conteúdo deixa
+     de caber e o cartão preso fatiaria título e descrição; nesse caso o
+     carrossel nativo assume, onde o cartão cresce com o texto. */
+  const activeMode: Mode = mode === "pinned" && !cramped ? "pinned" : "native";
 
   const sectionRef = useRef<HTMLElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const probeRef = useRef<HTMLSpanElement>(null);
   const maxRef = useRef(0);
   const progressRef = useRef(0);
 
@@ -282,12 +299,14 @@ export function ProjectsRail({ children }: { children?: ReactNode }) {
      nativo, que funciona sem medida nenhuma. */
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const wide = window.matchMedia("(min-width: 721px)");
+    const wide = window.matchMedia("(min-width: 1280px)");
     const coarse = window.matchMedia("(pointer: coarse)");
 
     const sync = () => {
       // Prender a seção só faz sentido com tela larga e sem toque como
       // ponteiro principal; em tablet deitado o carrossel nativo conduz melhor.
+      // Cada mudança de contexto reabre a medição de espaço.
+      setCramped(false);
       setMode(
         !reduced.matches && wide.matches && !coarse.matches
           ? "pinned"
@@ -295,17 +314,84 @@ export function ProjectsRail({ children }: { children?: ReactNode }) {
       );
     };
 
+    /* Redimensionar a janela pode devolver espaço ao cartão preso; a nova
+       medida decide de novo se ele cabe. */
+    let resizeTimer = 0;
+    const onResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => setCramped(false), 150);
+    };
+
     sync();
     reduced.addEventListener("change", sync);
     wide.addEventListener("change", sync);
     coarse.addEventListener("change", sync);
+    window.addEventListener("resize", onResize);
 
     return () => {
+      window.clearTimeout(resizeTimer);
       reduced.removeEventListener("change", sync);
       wide.removeEventListener("change", sync);
       coarse.removeEventListener("change", sync);
+      window.removeEventListener("resize", onResize);
     };
   }, []);
+
+  /* A sonda mede `1rem`: quando o tamanho-base de fonte muda, o cartão preso
+     pode voltar a caber. A medida é refeita nesse instante. */
+  useEffect(() => {
+    const probe = probeRef.current;
+    if (!probe) return;
+    const observer = new ResizeObserver(() => setCramped(false));
+    observer.observe(probe);
+    return () => observer.disconnect();
+  }, []);
+
+  /* O cartão preso tem altura fixa: se o conteúdo não cabe, as tags e o CTA
+     somem e o título é espremido. Medir o transbordo evita esse corte. */
+  useClientLayoutEffect(() => {
+    if (activeMode !== "pinned") return;
+    const track = trackRef.current;
+    if (!track) return;
+
+    let cancelled = false;
+    let frame = 0;
+
+    const check = () => {
+      frame = 0;
+      if (cancelled) return;
+      for (const body of track.querySelectorAll<HTMLElement>(
+        "[data-project-body]",
+      )) {
+        if (body.scrollHeight > body.clientHeight + 1) {
+          setCramped(true);
+          return;
+        }
+      }
+    };
+
+    const request = () => {
+      if (frame || cancelled) return;
+      frame = window.requestAnimationFrame(check);
+    };
+
+    /* A ampliação de texto do navegador troca a métrica sem redimensionar a
+       janela: o observador do texto é o que reabre a medida nesse caso. */
+    const copyObserver = new ResizeObserver(request);
+    const sample = track.querySelector<HTMLElement>("[data-project-desc]");
+    if (sample) copyObserver.observe(sample);
+
+    check();
+    window.addEventListener("resize", request);
+    document.fonts?.ready.then(request).catch(() => {});
+
+    return () => {
+      cancelled = true;
+      copyObserver.disconnect();
+      window.removeEventListener("resize", request);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [activeMode, filter]);
 
   /* Medida + leitura da rolagem. O React não re-renderiza a cada frame:
      transform da barra e do trilho são escritos direto no DOM. */
@@ -322,7 +408,7 @@ export function ProjectsRail({ children }: { children?: ReactNode }) {
       const progress = Math.max(0, Math.min(1, value));
       progressRef.current = progress;
 
-      if (mode === "pinned") {
+      if (activeMode === "pinned") {
         track.style.transform = `translate3d(${-(progress * maxRef.current).toFixed(2)}px, 0, 0)`;
       }
     };
@@ -330,7 +416,7 @@ export function ProjectsRail({ children }: { children?: ReactNode }) {
     const update = () => {
       frame = 0;
 
-      if (mode === "pinned") {
+      if (activeMode === "pinned") {
         const start = section.getBoundingClientRect().top + window.scrollY;
         const raw = maxRef.current > 0 ? (window.scrollY - start) / maxRef.current : 1;
         applyProgress(raw);
@@ -348,7 +434,7 @@ export function ProjectsRail({ children }: { children?: ReactNode }) {
     };
 
     const measure = () => {
-      if (mode === "pinned") {
+      if (activeMode === "pinned") {
         maxRef.current = Math.max(0, track.scrollWidth - viewport.clientWidth);
         section.style.height = `${sticky.clientHeight + maxRef.current}px`;
       } else {
@@ -380,13 +466,14 @@ export function ProjectsRail({ children }: { children?: ReactNode }) {
       section.style.height = "";
       track.style.transform = "";
     };
-  }, [mode, filter]);
+  }, [activeMode, filter]);
 
-  /* No fallback (toque, tela estreita ou reduced motion) o trilho é um
-     scroller nativo. A roda vertical continua valendo: converte deltaY em scrollLeft
-     enquanto houver conteúdo para o lado; no começo/fim, deixa a página rolar. */
+  /* No fallback (toque, tela estreita, texto ampliado ou reduced motion) o
+     trilho é um scroller nativo. A roda vertical continua valendo: converte
+     deltaY em scrollLeft enquanto houver conteúdo para o lado; no começo/fim,
+     deixa a página rolar. */
   useEffect(() => {
-    if (mode !== "native") return;
+    if (activeMode !== "native") return;
     const viewport = viewportRef.current;
     if (!viewport) return;
 
@@ -407,7 +494,7 @@ export function ProjectsRail({ children }: { children?: ReactNode }) {
 
     viewport.addEventListener("wheel", onWheel, { passive: false });
     return () => viewport.removeEventListener("wheel", onWheel);
-  }, [mode]);
+  }, [activeMode]);
 
   /* Trocar o filtro reordena o trilho: volta ao começo para a leitura não
      começar no meio de uma lista nova. */
@@ -421,7 +508,7 @@ export function ProjectsRail({ children }: { children?: ReactNode }) {
     if (!section || !viewport) return;
 
     window.requestAnimationFrame(() => {
-      if (mode === "pinned") {
+      if (activeMode === "pinned") {
         const start = section.getBoundingClientRect().top + window.scrollY;
         if (window.scrollY > start) {
           window.scrollTo({ top: start, behavior: scrollBehavior() });
@@ -430,7 +517,7 @@ export function ProjectsRail({ children }: { children?: ReactNode }) {
       }
       viewport.scrollTo({ left: 0, behavior: scrollBehavior() });
     });
-  }, [filter, mode]);
+  }, [filter, activeMode]);
 
   /* Ao focar um link de um cartão que está fora da área visível, o trilho
      se move até ele. Sem isso, o Tab alcança um foco que ninguém vê. */
@@ -454,7 +541,7 @@ export function ProjectsRail({ children }: { children?: ReactNode }) {
         ? cardRect.left - viewportRect.left
         : cardRect.right - viewportRect.right;
 
-    if (mode === "pinned") {
+    if (activeMode === "pinned") {
       const start = section.getBoundingClientRect().top + window.scrollY;
       const target = Math.max(
         0,
@@ -474,7 +561,8 @@ export function ProjectsRail({ children }: { children?: ReactNode }) {
   }
 
   return (
-    <div className={styles.stage} data-mode={mode}>
+    <div className={styles.stage} data-mode={activeMode}>
+      <span className={styles.probe} ref={probeRef} aria-hidden="true" />
       <section
         className={styles.section}
         id="projetos"
@@ -523,7 +611,7 @@ export function ProjectsRail({ children }: { children?: ReactNode }) {
               <div
                 className={styles.viewport}
                 ref={viewportRef}
-                data-lenis-prevent={mode === "native" ? "" : undefined}
+                data-lenis-prevent={activeMode === "native" ? "" : undefined}
               >
                 <div
                   className={styles.track}
