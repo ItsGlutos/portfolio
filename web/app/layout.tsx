@@ -10,7 +10,6 @@ import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { SkyCanvas } from "@/components/sky/SkyCanvas";
 import { CursorComet } from "@/components/sky/CursorComet";
 import { RevealRoot } from "@/components/motion/RevealRoot";
-import { MotionRoot } from "@/components/motion/MotionRoot";
 
 const spaceGrotesk = localFont({
   src: [
@@ -162,14 +161,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="page">
           <ScrollProgress />
           <Header />
-          <main id="conteudo" data-glisse-backdrop>
+          <main id="conteudo">
             {children}
           </main>
           <Footer />
         </div>
 
         <RevealRoot />
-        <MotionRoot />
         <CursorComet />
 
         <script

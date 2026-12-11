@@ -113,6 +113,11 @@ function CardMedia({ project }: { project: Project }) {
         className={styles.artIcon}
         src={asset(project.icon.src)}
         alt={project.icon.alt}
+        width={512}
+        height={512}
+        loading="lazy"
+        decoding="async"
+        fetchPriority="low"
       />
     );
   }
@@ -608,11 +613,7 @@ export function ProjectsRail({ children }: { children?: ReactNode }) {
             </div>
 
             <div className={styles.gallery}>
-              <div
-                className={styles.viewport}
-                ref={viewportRef}
-                data-lenis-prevent={activeMode === "native" ? "" : undefined}
-              >
+              <div className={styles.viewport} ref={viewportRef}>
                 <div
                   className={styles.track}
                   id="projects-track"

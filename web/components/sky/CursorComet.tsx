@@ -42,12 +42,13 @@ export function CursorComet() {
     if (!canvas) return;
 
     const comet = createCursorComet(canvas);
-    comet.resize();
 
     let resizeTimer = 0;
     const onResize = () => {
       window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(() => comet.resize(), 150);
+      resizeTimer = window.setTimeout(() => {
+        if (comet.isSized()) comet.resize();
+      }, 150);
     };
 
     const onPointerDown = (event: PointerEvent) => {

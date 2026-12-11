@@ -62,6 +62,7 @@ export interface Sky {
   start(): void;
   stop(): void;
   resize(): void;
+  renderOnce(): void;
   pointer(x: number, y: number): void;
   pointerOut(): void;
   destroy(): void;
@@ -220,6 +221,86 @@ function starLevel(star: Star, time: number): number {
   return Math.min(1, pulse * presence * star.gain);
 }
 
+type GradientStop = readonly [number, string];
+
+/* Gradientes radiais eram recriados a cada frame para halos, sparkles e
+   cadentes. Um sprite de 128 px resolve o mesmo visual com um drawImage. */
+const spriteCache = new Map<string, HTMLCanvasElement>();
+let sparkleShape: Path2D | null = null;
+
+function radialSprite(key: string, stops: readonly GradientStop[]): HTMLCanvasElement {
+  const cached = spriteCache.get(key);
+  if (cached) return cached;
+
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext("2d");
+  if (context) {
+    const gradient = context.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    for (const [offset, color] of stops) gradient.addColorStop(offset, color);
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, size, size);
+  }
+  spriteCache.set(key, canvas);
+  return canvas;
+}
+
+const haloSprite = () =>
+  radialSprite("halo", [
+    [0, `rgba(${HALO_COLOR},0.26)`],
+    [1, `rgba(${HALO_COLOR},0)`],
+  ]);
+const sparkleGlowSprite = () =>
+  radialSprite("sparkle-glow", [
+    [0, `rgba(${HALO_COLOR},0.16)`],
+    [1, `rgba(${HALO_COLOR},0)`],
+  ]);
+const bloomSprite = () =>
+  radialSprite("meteor-bloom", [
+    [0, "rgba(180,236,255,0.36)"],
+    [0.35, "rgba(85,206,255,0.14)"],
+    [1, "rgba(85,206,255,0)"],
+  ]);
+const pointerGlowSprite = () =>
+  radialSprite("pointer-glow", [
+    [0, "rgba(85,206,255,0.24)"],
+    [1, "rgba(85,206,255,0)"],
+  ]);
+
+function drawRadial(
+  ctx: CanvasRenderingContext2D,
+  sprite: HTMLCanvasElement,
+  x: number,
+  y: number,
+  radius: number,
+  alpha: number,
+) {
+  if (alpha <= 0 || radius <= 0) return;
+  ctx.globalAlpha = alpha > 1 ? 1 : alpha;
+  ctx.drawImage(sprite, x - radius, y - radius, radius * 2, radius * 2);
+  ctx.globalAlpha = 1;
+}
+
+function getSparkleShape(): Path2D {
+  if (!sparkleShape) {
+    const path = new Path2D();
+    const waist = 0.14;
+    for (let k = 0; k < 8; k += 1) {
+      const pointAngle = -Math.PI / 2 + (k * Math.PI) / 4;
+      const length = k % 2 === 0 ? 1 : waist;
+      const px = Math.cos(pointAngle) * length;
+      const py = Math.sin(pointAngle) * length;
+      if (k === 0) path.moveTo(px, py);
+      else path.lineTo(px, py);
+    }
+    path.closePath();
+    sparkleShape = path;
+  }
+  return sparkleShape;
+}
+
 export function createSky(canvas: HTMLCanvasElement): Sky {
   const ctx = canvas.getContext("2d");
   if (!ctx) {
@@ -227,6 +308,7 @@ export function createSky(canvas: HTMLCanvasElement): Sky {
       start() {},
       stop() {},
       resize() {},
+      renderOnce() {},
       pointer() {},
       pointerOut() {},
       destroy() {},
@@ -238,6 +320,7 @@ export function createSky(canvas: HTMLCanvasElement): Sky {
   let height = 0;
   let dpr = 1;
   let rafId = 0;
+  let timerId = 0;
   let lastFrame = 0;
   let startedAt = 0;
   let elapsed = 0;
@@ -255,15 +338,18 @@ export function createSky(canvas: HTMLCanvasElement): Sky {
        monitor 2560/4K repetia o céu de uma tela pequena — mais vazio. */
     const base = Math.min(140, area / 4500);
     const extra = Math.max(0, (area - 1_200_000) / 9000);
-    const count = Math.max(24, Math.min(380, Math.round(base + extra)));
+    const count = Math.max(24, Math.min(260, Math.round(base + extra)));
     const haloCount = Math.max(3, Math.round(count / 12));
     stars = seedStars(count, haloCount, createRandom(SEED));
   }
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
     width = window.innerWidth;
     height = window.innerHeight;
+    /* O céu é glow suave: 1,5 de DPR já é nítido. Em telas grandes, 1,25
+       evita backing stores de dezenas de MB. */
+    const maxDpr = width * height > 2_500_000 ? 1.25 : 1.5;
+    dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     canvas.style.width = `${width}px`;
@@ -286,33 +372,15 @@ export function createSky(canvas: HTMLCanvasElement): Sky {
     color: string,
   ) {
     const glowRadius = radius * 2.6;
-    const glow = ctx!.createRadialGradient(0, 0, 0, 0, 0, glowRadius);
-    glow.addColorStop(0, `rgba(${HALO_COLOR},${(alpha / 255) * 0.16})`);
-    glow.addColorStop(1, `rgba(${HALO_COLOR},0)`);
+    drawRadial(ctx!, sparkleGlowSprite(), x, y, glowRadius, alpha / 255);
 
     ctx!.save();
     ctx!.translate(x, y);
     ctx!.rotate(angle);
-    ctx!.globalAlpha = 1;
-    ctx!.fillStyle = glow;
-    ctx!.beginPath();
-    ctx!.arc(0, 0, glowRadius, 0, Math.PI * 2);
-    ctx!.fill();
-
-    const waist = radius * 0.14;
+    ctx!.scale(radius, radius);
     ctx!.globalAlpha = alpha / 255;
     ctx!.fillStyle = color;
-    ctx!.beginPath();
-    for (let k = 0; k < 8; k += 1) {
-      const pointAngle = -Math.PI / 2 + (k * Math.PI) / 4;
-      const length = k % 2 === 0 ? radius : waist;
-      const px = Math.cos(pointAngle) * length;
-      const py = Math.sin(pointAngle) * length;
-      if (k === 0) ctx!.moveTo(px, py);
-      else ctx!.lineTo(px, py);
-    }
-    ctx!.closePath();
-    ctx!.fill();
+    ctx!.fill(getSparkleShape());
     ctx!.restore();
   }
 
@@ -420,16 +488,8 @@ export function createSky(canvas: HTMLCanvasElement): Sky {
         ctx!.stroke();
       }
 
-      /* Cabeça: o mesmo ✦ do céu, com um bloom curto. */
-      const bloomRadius = 20;
-      const bloom = ctx!.createRadialGradient(headX, headY, 0, headX, headY, bloomRadius);
-      bloom.addColorStop(0, `rgba(180, 236, 255, ${(0.36 * opacity).toFixed(3)})`);
-      bloom.addColorStop(0.35, `rgba(85, 206, 255, ${(0.14 * opacity).toFixed(3)})`);
-      bloom.addColorStop(1, "rgba(85, 206, 255, 0)");
-      ctx!.fillStyle = bloom;
-      ctx!.beginPath();
-      ctx!.arc(headX, headY, bloomRadius, 0, Math.PI * 2);
-      ctx!.fill();
+      /* Bloom curto na cabeça. */
+      drawRadial(ctx!, bloomSprite(), headX, headY, 20, opacity);
 
       /* A cabeça é o ✦ do céu alinhado ao voo: uma ponta vai na frente. */
       drawSparkle(
@@ -477,15 +537,7 @@ export function createSky(canvas: HTMLCanvasElement): Sky {
       ctx!.fill();
 
       if (star.halo) {
-        const haloRadius = radius * 4.2;
-        const gradient = ctx!.createRadialGradient(x, y, 0, x, y, haloRadius);
-        gradient.addColorStop(0, `rgba(${HALO_COLOR},${(alpha / 255) * 0.26})`);
-        gradient.addColorStop(1, `rgba(${HALO_COLOR},0)`);
-        ctx!.globalAlpha = 1;
-        ctx!.fillStyle = gradient;
-        ctx!.beginPath();
-        ctx!.arc(x, y, haloRadius, 0, Math.PI * 2);
-        ctx!.fill();
+        drawRadial(ctx!, haloSprite(), x, y, radius * 4.2, alpha / 255);
       }
     }
 
@@ -496,14 +548,16 @@ export function createSky(canvas: HTMLCanvasElement): Sky {
 
     if (!pointer.active) return;
 
+    const reachSquared = REACH * REACH;
     for (const star of stars) {
       const x = star.x * width;
       const y = star.y * height;
       const dx = x - pointer.x;
       const dy = y - pointer.y;
-      const distance = Math.sqrt(dx * dx + dy * dy);
-      if (distance >= REACH) continue;
+      const distanceSquared = dx * dx + dy * dy;
+      if (distanceSquared >= reachSquared) continue;
 
+      const distance = Math.sqrt(distanceSquared);
       ctx!.globalAlpha = 1;
       ctx!.strokeStyle = `rgba(85, 206, 255, ${(0.44 * (1 - distance / REACH)).toFixed(3)})`;
       ctx!.lineWidth = 0.75;
@@ -513,20 +567,7 @@ export function createSky(canvas: HTMLCanvasElement): Sky {
       ctx!.stroke();
     }
 
-    const glow = ctx!.createRadialGradient(
-      pointer.x,
-      pointer.y,
-      0,
-      pointer.x,
-      pointer.y,
-      48,
-    );
-    glow.addColorStop(0, "rgba(85, 206, 255, 0.24)");
-    glow.addColorStop(1, "rgba(85, 206, 255, 0)");
-    ctx!.fillStyle = glow;
-    ctx!.beginPath();
-    ctx!.arc(pointer.x, pointer.y, 48, 0, Math.PI * 2);
-    ctx!.fill();
+    drawRadial(ctx!, pointerGlowSprite(), pointer.x, pointer.y, 48, 1);
 
     ctx!.fillStyle = "rgba(143, 224, 255, 0.95)";
     ctx!.beginPath();
@@ -534,21 +575,44 @@ export function createSky(canvas: HTMLCanvasElement): Sky {
     ctx!.fill();
   }
 
+  /* Quando não há cadente, o céu roda a ~25 fps com um setTimeout em vez de
+     acordar o rAF 60 vezes por segundo. A cadente mantém 60 fps. */
+  function schedule() {
+    if (!running) return;
+    if (meteors.length) {
+      rafId = window.requestAnimationFrame(frame);
+      return;
+    }
+    timerId = window.setTimeout(() => {
+      timerId = 0;
+      if (!running) return;
+      rafId = window.requestAnimationFrame(frame);
+    }, 40);
+  }
+
   function frame(now: number) {
     if (!running) return;
-    rafId = window.requestAnimationFrame(frame);
     /* 25 fps bastam para o céu; a cadente ganha 60 fps enquanto atravessa. */
-    if (now - lastFrame < (meteors.length ? 0 : 40)) return;
+    if (now - lastFrame < (meteors.length ? 0 : 40)) {
+      schedule();
+      return;
+    }
     lastFrame = now;
     paint((now - startedAt) / 1000);
+    schedule();
   }
 
   function start() {
     if (running) return;
+    /* Céu continua visível, mas parado: um frame estático em reduced motion. */
+    if (reducedMotion.matches) {
+      paint(elapsed);
+      return;
+    }
     running = true;
     startedAt = performance.now() - elapsed * 1000;
     lastFrame = 0;
-    rafId = window.requestAnimationFrame(frame);
+    schedule();
   }
 
   function stop() {
@@ -558,13 +622,33 @@ export function createSky(canvas: HTMLCanvasElement): Sky {
       window.cancelAnimationFrame(rafId);
       rafId = 0;
     }
+    if (timerId) {
+      window.clearTimeout(timerId);
+      timerId = 0;
+    }
   }
+
+  const onReducedMotionChange = () => {
+    if (reducedMotion.matches) {
+      stop();
+      paint(elapsed);
+    } else {
+      start();
+    }
+  };
+  reducedMotion.addEventListener("change", onReducedMotionChange);
 
   return {
     start,
     stop,
     resize,
+    renderOnce() {
+      paint(elapsed);
+    },
     pointer(x, y) {
+      if (pointer.active && Math.abs(x - pointer.x) < 1.5 && Math.abs(y - pointer.y) < 1.5) {
+        return;
+      }
       pointer.x = x;
       pointer.y = y;
       pointer.active = true;
@@ -574,6 +658,7 @@ export function createSky(canvas: HTMLCanvasElement): Sky {
     },
     destroy() {
       stop();
+      reducedMotion.removeEventListener("change", onReducedMotionChange);
       stars = [];
       pointer.active = false;
     },

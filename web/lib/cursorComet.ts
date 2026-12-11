@@ -16,6 +16,7 @@ const TRAIL_STEPS = 26;
 const TAU = Math.PI * 2;
 
 export interface CursorComet {
+  isSized(): boolean;
   resize(): void;
   press(x: number, y: number): void;
   move(x: number, y: number): void;
@@ -72,6 +73,9 @@ export function createCursorComet(canvas: HTMLCanvasElement): CursorComet {
   const ctx = canvas.getContext("2d");
   if (!ctx) {
     return {
+      isSized() {
+        return false;
+      },
       resize() {},
       press() {},
       move() {},
@@ -104,7 +108,9 @@ export function createCursorComet(canvas: HTMLCanvasElement): CursorComet {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    /* O efeito é glow + traço: 1,5 de DPR basta e evita um backing store
+       full-screen de dezenas de MB em telas grandes. */
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     width = window.innerWidth;
     height = window.innerHeight;
     canvas.width = Math.round(width * dpr);
@@ -112,6 +118,14 @@ export function createCursorComet(canvas: HTMLCanvasElement): CursorComet {
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  /** Libera o buffer quando o efeito some; a próxima pressão realoca. */
+  function shrink() {
+    width = 0;
+    height = 0;
+    canvas.width = 0;
+    canvas.height = 0;
   }
 
   function start() {
@@ -252,6 +266,7 @@ export function createCursorComet(canvas: HTMLCanvasElement): CursorComet {
       trail = [];
       ctx!.clearRect(0, 0, width, height);
       stop();
+      shrink();
       return;
     }
 
@@ -263,8 +278,12 @@ export function createCursorComet(canvas: HTMLCanvasElement): CursorComet {
   }
 
   return {
+    isSized() {
+      return width > 0 && height > 0;
+    },
     resize,
     press(x, y) {
+      if (!width || !height) resize();
       held = true;
       targetX = x;
       targetY = y;
@@ -291,6 +310,7 @@ export function createCursorComet(canvas: HTMLCanvasElement): CursorComet {
       trail = [];
       stop();
       ctx!.clearRect(0, 0, width, height);
+      shrink();
     },
   };
 }

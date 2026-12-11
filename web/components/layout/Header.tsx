@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Glass } from "glisse";
+import { HeaderGlass } from "@/components/layout/HeaderGlass";
 import { brand, nav, socials } from "@/content/profile";
 import { asset } from "@/lib/asset";
 import { cn } from "@/lib/cn";
@@ -11,16 +11,17 @@ const SECTION_IDS = ["sobre", "projetos", "contato"] as const;
 
 export function Header() {
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [active, setActive] = useState<string | null>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const desktopNavRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLDivElement>(null);
 
-  /* Header denso depois de 8px de rolagem. */
+  /* Header denso depois de 8px de rolagem. A classe é escrita no DOM para
+     não re-renderizar o Glass (e refitar a lente) a cada limiar de scroll. */
   useEffect(() => {
     let ticking = false;
     const update = () => {
-      setScrolled(window.scrollY > 8);
+      headerRef.current?.classList.toggle("is-scrolled", window.scrollY > 8);
       ticking = false;
     };
     const onScroll = () => {
@@ -33,12 +34,21 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  /* Scroll spy: marca a seção visível no menu. */
+  /* Scroll spy: marca a seção visível no menu sem estado React. */
   useEffect(() => {
     const sections = SECTION_IDS.map((id) => document.getElementById(id)).filter(
       (section): section is HTMLElement => Boolean(section),
     );
     if (!sections.length || !("IntersectionObserver" in window)) return;
+
+    const setActive = (href: string) => {
+      desktopNavRef.current
+        ?.querySelectorAll<HTMLAnchorElement>("a[href^='#']")
+        .forEach((link) => {
+          if (link.getAttribute("href") === href) link.setAttribute("aria-current", "true");
+          else link.removeAttribute("aria-current");
+        });
+    };
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -110,9 +120,9 @@ export function Header() {
 
   return (
     <>
-      <header className={cn("site-header", scrolled && "is-scrolled", open && "is-menu-open")}>
+      <header ref={headerRef} className={cn("site-header", open && "is-menu-open")}>
         <div className="container header__shell">
-          <Glass className="header__glass" data-theme="dark">
+          <HeaderGlass className="header__glass">
             <div className="header__inner">
               <a
                 className="brand"
@@ -132,14 +142,9 @@ export function Header() {
                 </span>
               </a>
 
-              <nav className="nav" aria-label="Navegação principal">
+              <nav ref={desktopNavRef} className="nav" aria-label="Navegação principal">
                 {nav.map((item) => (
-                  <a
-                    key={item.href}
-                    className="nav__link"
-                    href={item.href}
-                    aria-current={active === item.href ? "true" : undefined}
-                  >
+                  <a key={item.href} className="nav__link" href={item.href}>
                     {item.label}
                   </a>
                 ))}
@@ -170,7 +175,7 @@ export function Header() {
                 </button>
               </div>
             </div>
-          </Glass>
+          </HeaderGlass>
         </div>
       </header>
 
