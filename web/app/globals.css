@@ -453,26 +453,6 @@ b {
   border-radius: var(--r-panel);
 }
 
-/* Enquanto o chunk do glisse carrega (depois do primeiro paint), a barra fica
-   sólida; ao montar o Glass, esta classe some. */
-.header__glass--pending {
-  background: rgba(9, 21, 34, 0.78);
-  box-shadow: inset 0 0 0 1px var(--border);
-}
-
-/* A lente de refração do glisse é o custo de composição mais alto do header.
-   Em toque, telas estreitas ou reduced motion ela quase não aparece: o vidro
-   continua pela cor/rim, sem o filtro SVG de backdrop. */
-@media (hover: none), (pointer: coarse), (max-width: 900px), (prefers-reduced-motion: reduce) {
-  .header__glass {
-    --lg-glass: rgba(12, 24, 40, 0.86);
-    --lg-glass-active: rgba(20, 38, 60, 0.9);
-    --lg-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
-}
-
 /* Antes da hidratação a folha do glisse ainda não foi injetada: uma barra
    sólida evita o header invisível sobre o conteúdo restaurado no reload. */
 html:not([data-hydrated]) .header__glass {
