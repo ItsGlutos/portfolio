@@ -45,7 +45,7 @@ const socialImage = absoluteUrl("/og.png");
 export const metadata: Metadata = {
   metadataBase: new URL(canonicalUrl),
   title: {
-    default: "gutoexplorer — Portfólio de Gustavo Pinheiro",
+    default: "gutoexplorer",
     template: "%s — gutoexplorer",
   },
   description,
