@@ -629,21 +629,27 @@ export function ProjectsRail({ children }: { children?: ReactNode }) {
                   role="group"
                   aria-label="Filtrar projetos por categoria"
                 >
-                  {filters.map((item) => (
-                    <button
-                      key={item.key}
-                      className="segmented__btn"
-                      type="button"
-                      aria-pressed={filter === item.key}
-                      aria-controls="projects-track"
-                      onClick={() => setFilter(item.key)}
-                    >
-                      {item.label}{" "}
-                      <span className="segmented__count">
-                        {formatCount(projectCount(item.key))}
-                      </span>
-                    </button>
-                  ))}
+                  {filters.map((item) => {
+                    const count = projectCount(item.key);
+                    return (
+                      <button
+                        key={item.key}
+                        className="segmented__btn"
+                        type="button"
+                        aria-label={`${item.label}, ${count} ${
+                          count === 1 ? "projeto" : "projetos"
+                        }`}
+                        aria-pressed={filter === item.key}
+                        aria-controls="projects-track"
+                        onClick={() => setFilter(item.key)}
+                      >
+                        {item.label}{" "}
+                        <span className="segmented__count">
+                          {formatCount(count)}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>

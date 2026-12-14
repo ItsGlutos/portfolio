@@ -23,11 +23,14 @@
   --surface-deep: #0a1725;
   --border: rgba(233, 241, 252, 0.1);
   --border-strong: rgba(233, 241, 252, 0.18);
+  /* Véu de selo: a noite #091522 em alpha, para não afundar abaixo do piso. */
+  --badge-scrim: rgba(9, 21, 34, 0.86);
 
   /* Texto — três papéis, sem meios-tons inventados ------------------------- */
   --text: #e9f1fc;
   --text-2: #a8c0da;
   --text-3: #7d97b3;
+  --text-watermark: rgba(233, 241, 252, 0.035);
 
   /* Ação e sinal ----------------------------------------------------------- */
   --accent: #2c77c6;
@@ -37,6 +40,8 @@
   --signal: #55ceff;
   --signal-strong: #8fe0ff;
   --signal-soft: rgba(85, 206, 255, 0.1);
+  --signal-dash: rgba(85, 206, 255, 0.14);
+  --signal-wash: rgba(85, 206, 255, 0.16);
   --signal-line: rgba(85, 206, 255, 0.26);
   --success: #7ee2a8;
 
@@ -83,6 +88,7 @@
 
   /* Elevação — luz, não brilho -------------------------------------------- */
   --shadow-float: 0 24px 48px -32px rgba(0, 0, 0, 0.9);
+  --shadow-icon: 0 30px 60px -30px rgba(0, 0, 0, 0.9);
   --top-light: inset 0 1px 0 rgba(255, 255, 255, 0.1);
 
   /* Movimento — uma curva -------------------------------------------------- */

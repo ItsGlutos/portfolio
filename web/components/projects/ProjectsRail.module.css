@@ -139,7 +139,7 @@
   padding: clamp(22px, 2.4vw, 42px);
   border-right: 1px solid var(--border);
   background:
-    radial-gradient(90% 78% at 50% 18%, rgba(85, 206, 255, 0.1), transparent 62%),
+    radial-gradient(90% 78% at 50% 18%, var(--signal-soft), transparent 62%),
     var(--surface-deep);
   overflow: hidden;
 }
@@ -166,7 +166,7 @@
   padding: 4px 8px;
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
-  background: rgba(7, 18, 32, 0.86);
+  background: var(--badge-scrim);
   color: var(--text-2);
   font-size: var(--t-12);
   line-height: 1.35;
@@ -186,7 +186,7 @@
   bottom: -0.18em;
   left: 0.12em;
   z-index: 0;
-  color: rgba(233, 241, 252, 0.035);
+  color: var(--text-watermark);
   font-family: var(--font-mono);
   font-size: clamp(5.5rem, 10vw, 10rem);
   font-weight: 700;
@@ -223,7 +223,7 @@
   width: min(80%, 280px);
   height: auto;
   border-radius: 22%;
-  box-shadow: 0 34px 70px -34px rgba(0, 0, 0, 0.95);
+  box-shadow: var(--shadow-icon);
   transition: transform var(--dur-mid) var(--ease);
 }
 
@@ -247,7 +247,7 @@
   content: "";
   position: absolute;
   inset: 13%;
-  border: 1px dashed rgba(85, 206, 255, 0.14);
+  border: 1px dashed var(--signal-dash);
   border-radius: 50%;
 }
 
@@ -376,7 +376,7 @@
 .action:hover,
 .action:focus-visible {
   border-color: var(--signal);
-  background: rgba(85, 206, 255, 0.16);
+  background: var(--signal-wash);
   color: var(--text);
 }
 
