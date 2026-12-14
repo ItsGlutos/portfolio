@@ -22,16 +22,6 @@ export type ProjectView = {
   tags: readonly string[];
 };
 
-/** Slot de vídeo do case. Sem `src`, o cartão reserva o espaço e avisa "em breve". */
-export type ProjectVideo = {
-  label: string;
-  note: string;
-  /** Caminho público do arquivo (ex.: "/assets/projects/frete-liquido-demo.mp4"). */
-  src?: string;
-  /** Imagem de capa exibida antes do play. */
-  poster?: string;
-};
-
 export type ShowcaseProject = Omit<BaseProject, "description" | "tags"> & {
   kind: "showcase";
   cta: {
@@ -42,7 +32,6 @@ export type ShowcaseProject = Omit<BaseProject, "description" | "tags"> & {
   meta: string;
   badge: string;
   icon: { src: string; alt: string };
-  video?: ProjectVideo;
   /** Gerencial vem primeiro: é a porta de entrada de quem não é técnico. */
   views: { managerial: ProjectView; technical: ProjectView };
 };
@@ -127,13 +116,6 @@ export const projects: readonly Project[] = [
     icon: {
       src: "/assets/projects/frete-liquido-icon.svg",
       alt: "Logo oficial do Frete Líquido: uma gota laranja entre traços brancos que desenham as iniciais, sobre fundo escuro.",
-    },
-    video: {
-      label: "Vídeo de demonstração",
-      note: "Em breve: o fluxo do Norte ao comparador, com a memória de cálculo aberta.",
-      // Quando a gravação estiver pronta, informe o caminho público:
-      // src: "/assets/projects/frete-liquido-demo.mp4",
-      // poster: "/assets/projects/frete-liquido-demo-poster.jpg",
     },
     meta: "Vercel · app desktop",
   },

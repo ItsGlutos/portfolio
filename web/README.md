@@ -53,7 +53,7 @@ app/
 components/
   layout/               Header (+ menu mobile), Footer, ScrollProgress
   sections/             Hero, About, Projects, Contact
-  projects/             ProjectsBrowser (filtro), ProjectCard, ProjectArt, ProjectViews (visões), ProjectCta (link do case), ProjectVideoSlot (demo)
+  projects/             ProjectsRail (trilho preso no desktop, carrossel nativo no toque/telas estreitas) e ProjectArt
   ui/                   ícones, PortraitTilt (inclinação do retrato)
   sky/                  SkyCanvas · CursorComet · BatConstellation (divisor)
   motion/               MotionRoot (Lenis), RevealRoot (revelação)

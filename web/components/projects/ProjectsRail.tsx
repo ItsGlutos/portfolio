@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type FocusEvent,
+  type KeyboardEvent,
   type ReactNode,
 } from "react";
 import {
@@ -228,12 +229,6 @@ function ProjectSlide({ card }: { card: CardModel }) {
                 {tag}
               </span>
             ))}
-            {showcase?.video && (
-              <span className={`${styles.tag} ${styles.videoTag}`}>
-                <span className={styles.videoDot} aria-hidden="true" />
-                Vídeo em breve
-              </span>
-            )}
           </div>
         </div>
 
@@ -381,10 +376,13 @@ export function ProjectsRail({ children }: { children?: ReactNode }) {
     };
 
     /* A ampliação de texto do navegador troca a métrica sem redimensionar a
-       janela: o observador do texto é o que reabre a medida nesse caso. */
+       janela: o observador de cada descrição reabre a medida nesse caso.
+       Observar todas importa porque a leitura técnica de um case pode ser
+       mais alta que a gerencial. */
     const copyObserver = new ResizeObserver(request);
-    const sample = track.querySelector<HTMLElement>("[data-project-desc]");
-    if (sample) copyObserver.observe(sample);
+    track
+      .querySelectorAll<HTMLElement>("[data-project-desc]")
+      .forEach((sample) => copyObserver.observe(sample));
 
     check();
     window.addEventListener("resize", request);
@@ -565,6 +563,44 @@ export function ProjectsRail({ children }: { children?: ReactNode }) {
     });
   }
 
+  /* No modo nativo o próprio trilho recebe foco: sem isso, quem usa teclado
+     não alcança os cartões que não têm link. Setas percorrem um cartão por
+     vez; Home e End vão às pontas. */
+  function handleRailKeys(event: KeyboardEvent<HTMLDivElement>) {
+    if (activeMode !== "native") return;
+
+    const viewport = event.currentTarget;
+    if (event.target !== viewport) return;
+
+    const max = viewport.scrollWidth - viewport.clientWidth;
+    if (max <= 0) return;
+
+    if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      viewport.scrollTo({
+        left: event.key === "Home" ? 0 : max,
+        behavior: scrollBehavior(),
+      });
+      return;
+    }
+
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+
+    const items = viewport.querySelectorAll("article");
+    const first = items[0];
+    const second = items[1];
+    const step =
+      first && second
+        ? second.getBoundingClientRect().left - first.getBoundingClientRect().left
+        : viewport.clientWidth * 0.8;
+
+    event.preventDefault();
+    viewport.scrollBy({
+      left: event.key === "ArrowRight" ? step : -step,
+      behavior: scrollBehavior(),
+    });
+  }
+
   return (
     <div className={styles.stage} data-mode={activeMode}>
       <span className={styles.probe} ref={probeRef} aria-hidden="true" />
@@ -613,7 +649,23 @@ export function ProjectsRail({ children }: { children?: ReactNode }) {
             </div>
 
             <div className={styles.gallery}>
-              <div className={styles.viewport} ref={viewportRef}>
+              <p className="sr-only" id="projects-rail-hint">
+                Use as setas esquerda e direita, Home e End para percorrer os
+                projetos.
+              </p>
+              <div
+                className={styles.viewport}
+                ref={viewportRef}
+                role={activeMode === "native" ? "region" : undefined}
+                aria-label={
+                  activeMode === "native" ? "Carrossel de projetos" : undefined
+                }
+                aria-describedby={
+                  activeMode === "native" ? "projects-rail-hint" : undefined
+                }
+                tabIndex={activeMode === "native" ? 0 : undefined}
+                onKeyDown={handleRailKeys}
+              >
                 <div
                   className={styles.track}
                   id="projects-track"

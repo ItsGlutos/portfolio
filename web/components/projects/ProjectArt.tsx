@@ -1,9 +1,10 @@
 import type { ReadingProject, StandardProject } from "@/content/projects";
+import styles from "./ProjectsRail.module.css";
 
 /** Arte do cartão de leitura: duas listas unidas por uma seta (ETL). */
 function MergeArt() {
   return (
-    <svg className="project__rail-art" viewBox="0 0 300 190" aria-hidden="true" focusable="false">
+    <svg className={styles.railArt} viewBox="0 0 300 190" aria-hidden="true" focusable="false">
       <g stroke="#24445f" strokeWidth="1" opacity=".5">
         <path d="M12 158h276M12 34h276" />
       </g>
@@ -46,7 +47,7 @@ function MergeArt() {
 /** Arte do cartão de leitura: grafo de relações com dois nós acesos. */
 function GraphArt() {
   return (
-    <svg className="project__rail-art" viewBox="0 0 300 190" aria-hidden="true" focusable="false">
+    <svg className={styles.railArt} viewBox="0 0 300 190" aria-hidden="true" focusable="false">
       <g stroke="#24445f" strokeWidth="1" opacity=".5">
         <path d="M12 158h276M12 34h276" />
       </g>
@@ -78,7 +79,7 @@ function GraphArt() {
 function KpiArt() {
   return (
     <svg
-      className="project__art"
+      className={styles.fillArt}
       viewBox="0 0 400 250"
       preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
@@ -113,7 +114,7 @@ function KpiArt() {
 function AutomationArt() {
   return (
     <svg
-      className="project__art"
+      className={styles.fillArt}
       viewBox="0 0 400 250"
       preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
