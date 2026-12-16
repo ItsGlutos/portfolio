@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
 /**
@@ -14,22 +14,42 @@ const MAX_Y = 8;
 
 export function PortraitTilt({ children }: { children: ReactNode }) {
   const wrapRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLElement | null>(null);
+  const frameRef = useRef(0);
+  const pointRef = useRef({ x: 0, y: 0 });
   const reduced = useReducedMotion();
 
-  function handleMove(event: PointerEvent<HTMLDivElement>) {
-    const wrap = wrapRef.current;
-    const card = wrap?.querySelector<HTMLElement>(".portrait");
-    if (!card || reduced || event.pointerType === "touch") return;
+  useEffect(() => {
+    return () => {
+      if (frameRef.current) cancelAnimationFrame(frameRef.current);
+    };
+  }, []);
+
+  function apply() {
+    frameRef.current = 0;
+    const card = cardRef.current ?? wrapRef.current?.querySelector<HTMLElement>(".portrait");
+    if (!card || reduced) return;
+    cardRef.current = card;
 
     const rect = card.getBoundingClientRect();
-    const px = (event.clientX - rect.left) / rect.width;
-    const py = (event.clientY - rect.top) / rect.height;
-
+    const px = (pointRef.current.x - rect.left) / rect.width;
+    const py = (pointRef.current.y - rect.top) / rect.height;
     card.style.transform = `rotateX(${((0.5 - py) * MAX_X).toFixed(2)}deg) rotateY(${((px - 0.5) * MAX_Y).toFixed(2)}deg)`;
   }
 
+  function handleMove(event: PointerEvent<HTMLDivElement>) {
+    if (reduced || event.pointerType === "touch") return;
+    pointRef.current.x = event.clientX;
+    pointRef.current.y = event.clientY;
+    if (!frameRef.current) frameRef.current = requestAnimationFrame(apply);
+  }
+
   function handleLeave() {
-    const card = wrapRef.current?.querySelector<HTMLElement>(".portrait");
+    if (frameRef.current) {
+      cancelAnimationFrame(frameRef.current);
+      frameRef.current = 0;
+    }
+    const card = cardRef.current ?? wrapRef.current?.querySelector<HTMLElement>(".portrait");
     if (card) card.style.transform = "";
   }
 

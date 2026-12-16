@@ -1,8 +1,19 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { createSky } from "@/lib/starfield";
+import type { Sky } from "@/lib/starfield";
+import type { SkyWorkerMessage } from "@/lib/skyProtocol";
 
+type WorkerLike = {
+  postMessage(message: SkyWorkerMessage, transfer?: Transferable[]): void;
+  terminate(): void;
+};
+
+/**
+ * O céu é pintado em um Worker com OffscreenCanvas quando o navegador oferece
+ * os dois; sem esse suporte, cai para o mesmo `createSky` no thread principal.
+ * Em ambos os caminhos o desenho, os 25 fps e a estrela cadente são idênticos.
+ */
 export function SkyCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -10,56 +21,143 @@ export function SkyCanvas() {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const sky = createSky(canvas);
-    sky.resize();
-    /* O céu aparece estático já no primeiro paint; a animação só começa
-       depois do idle, para não competir com hidratação/LCP. */
-    sky.renderOnce();
-
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let destroyed = false;
     let started = false;
+    let startedAt = 0;
+    let backend: Sky | null = null;
+    let worker: WorkerLike | null = null;
+    let idleId: number | undefined;
+
+    const startTimer =
+      typeof window.requestIdleCallback === "function"
+        ? (callback: () => void) =>
+            window.requestIdleCallback(callback, { timeout: 1200 })
+        : (callback: () => void) => window.setTimeout(callback, 1);
+
+    const cancelTimer =
+      typeof window.cancelIdleCallback === "function"
+        ? (id: number) => window.cancelIdleCallback(id)
+        : (id: number) => window.clearTimeout(id);
+
     const start = () => {
-      if (started) return;
+      if (destroyed || started) return;
       started = true;
-      sky.start();
+      startedAt = performance.now();
+      backend?.start();
     };
 
-    const idleWindow = window as Window & {
-      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
+    const createBackend = (): Sky | null => {
+      const supportsWorker =
+        typeof Worker !== "undefined" &&
+        typeof OffscreenCanvas !== "undefined" &&
+        "transferControlToOffscreen" in canvas;
+
+      if (supportsWorker) {
+        try {
+          const nextWorker = new Worker(
+            new URL("../../lib/starfield.worker.ts", import.meta.url),
+            { type: "module" },
+          ) as unknown as WorkerLike;
+          const offscreen = canvas.transferControlToOffscreen();
+          worker = nextWorker;
+          const width = window.innerWidth;
+          const height = window.innerHeight;
+          canvas.style.width = `${width}px`;
+          canvas.style.height = `${height}px`;
+          nextWorker.postMessage(
+            {
+              type: "init",
+              canvas: offscreen,
+              width,
+              height,
+              dpr: window.devicePixelRatio || 1,
+              reducedMotion: media.matches,
+            },
+            [offscreen],
+          );
+          return {
+            start: () => nextWorker.postMessage({ type: "start" }),
+            stop: () => nextWorker.postMessage({ type: "stop" }),
+            resize: (width, height, dpr) =>
+              nextWorker.postMessage({ type: "resize", width, height, dpr }),
+            renderOnce: () => nextWorker.postMessage({ type: "renderOnce" }),
+            setReducedMotion: (value) =>
+              nextWorker.postMessage({ type: "reducedMotion", value }),
+            pointer: (x, y) => nextWorker.postMessage({ type: "pointer", x, y }),
+            pointerOut: () => nextWorker.postMessage({ type: "pointerOut" }),
+            destroy() {
+              nextWorker.terminate();
+            },
+          };
+        } catch {
+          worker = null;
+        }
+      }
+
+      return null;
     };
-    let idleId: number | undefined;
-    if (typeof idleWindow.requestIdleCallback === "function") {
-      idleId = idleWindow.requestIdleCallback(start, { timeout: 1200 });
+
+    const attachFallback = async () => {
+      if (destroyed || backend || worker) return;
+      try {
+        const { createSky } = await import("@/lib/starfield");
+        if (destroyed || backend || worker) return;
+        const sky = createSky(canvas);
+        sky.setReducedMotion(media.matches);
+        sky.resize(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
+        sky.renderOnce();
+        backend = sky;
+        if (started || startedAt > 0) {
+          sky.start();
+        }
+      } catch {
+        /* Sem Canvas 2D: a página continua com o fundo em gradiente. */
+      }
+    };
+
+    const workerBackend = createBackend();
+    if (workerBackend) {
+      backend = workerBackend;
     } else {
-      idleId = window.setTimeout(start, 1);
+      void attachFallback();
     }
 
+    idleId = startTimer(start);
+
     let resizeTimer = 0;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const onResize = () => {
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
-        sky.resize();
-        if (!started || document.hidden || reducedMotion.matches) sky.renderOnce();
+        if (destroyed || !backend) return;
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        backend.resize(width, height, window.devicePixelRatio || 1);
+        if (!started || document.hidden || media.matches) backend.renderOnce();
       }, 150);
     };
     const onPointerMove = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
-      sky.pointer(event.clientX, event.clientY);
+      backend?.pointer(event.clientX, event.clientY);
     };
-    const onPointerOut = () => sky.pointerOut();
+    const onPointerOut = () => backend?.pointerOut();
     const onVisibility = () => {
-      if (document.hidden) sky.stop();
-      else if (started) sky.start();
+      if (document.hidden) backend?.stop();
+      else if (started) backend?.start();
     };
     const onFocus = () => {
-      if (started) sky.start();
+      if (started) backend?.start();
     };
     const onBlur = () => {
-      sky.pointerOut();
-      sky.stop();
+      backend?.pointerOut();
+      backend?.stop();
     };
-    const onPageHide = () => sky.stop();
+    const onPageHide = () => backend?.stop();
+    const onReducedMotionChange = (event: MediaQueryListEvent) => {
+      backend?.setReducedMotion(event.matches);
+    };
 
     window.addEventListener("resize", onResize);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -68,15 +166,11 @@ export function SkyCanvas() {
     window.addEventListener("focus", onFocus);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pagehide", onPageHide);
+    media.addEventListener("change", onReducedMotionChange);
 
     return () => {
-      if (idleId !== undefined) {
-        if (typeof idleWindow.cancelIdleCallback === "function") {
-          idleWindow.cancelIdleCallback(idleId);
-        } else {
-          window.clearTimeout(idleId);
-        }
-      }
+      destroyed = true;
+      if (idleId !== undefined) cancelTimer(idleId);
       window.clearTimeout(resizeTimer);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onPointerMove);
@@ -85,7 +179,9 @@ export function SkyCanvas() {
       window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", onPageHide);
-      sky.destroy();
+      media.removeEventListener("change", onReducedMotionChange);
+      backend?.destroy();
+      backend = null;
     };
   }, []);
 

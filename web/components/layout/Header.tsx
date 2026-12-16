@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Glass } from "glisse";
 import { brand, nav, socials } from "@/content/profile";
 import { asset } from "@/lib/asset";
 import { cn } from "@/lib/cn";
@@ -112,7 +111,7 @@ export function Header() {
     <>
       <header className={cn("site-header", scrolled && "is-scrolled", open && "is-menu-open")}>
         <div className="container header__shell">
-          <Glass className="header__glass" data-theme="dark">
+          <div className="header__bar">
             <div className="header__inner">
               <a
                 className="brand"
@@ -170,7 +169,7 @@ export function Header() {
                 </button>
               </div>
             </div>
-          </Glass>
+          </div>
         </div>
       </header>
 

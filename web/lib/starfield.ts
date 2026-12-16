@@ -61,11 +61,42 @@ interface Meteor {
 export interface Sky {
   start(): void;
   stop(): void;
-  resize(): void;
+  resize(width: number, height: number, dpr: number): void;
   renderOnce(): void;
+  setReducedMotion(reduced: boolean): void;
   pointer(x: number, y: number): void;
   pointerOut(): void;
   destroy(): void;
+}
+
+export type SkySurface = HTMLCanvasElement | OffscreenCanvas;
+type SkyContext = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+
+function context2d(canvas: SkySurface): SkyContext | null {
+  return canvas.getContext("2d") as SkyContext | null;
+}
+
+function spriteCanvas(size: number): SkySurface {
+  if (typeof OffscreenCanvas !== "undefined") return new OffscreenCanvas(size, size);
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  return canvas;
+}
+
+function requestFrame(callback: FrameRequestCallback): number {
+  if (typeof globalThis.requestAnimationFrame === "function") {
+    return globalThis.requestAnimationFrame(callback);
+  }
+  return globalThis.setTimeout(() => callback(performance.now()), 16) as unknown as number;
+}
+
+function cancelFrame(id: number): void {
+  if (typeof globalThis.cancelAnimationFrame === "function") {
+    globalThis.cancelAnimationFrame(id);
+  } else {
+    globalThis.clearTimeout(id);
+  }
 }
 
 function createRandom(seed: number): () => number {
@@ -225,18 +256,16 @@ type GradientStop = readonly [number, string];
 
 /* Gradientes radiais eram recriados a cada frame para halos, sparkles e
    cadentes. Um sprite de 128 px resolve o mesmo visual com um drawImage. */
-const spriteCache = new Map<string, HTMLCanvasElement>();
+const spriteCache = new Map<string, SkySurface>();
 let sparkleShape: Path2D | null = null;
 
-function radialSprite(key: string, stops: readonly GradientStop[]): HTMLCanvasElement {
+function radialSprite(key: string, stops: readonly GradientStop[]): SkySurface {
   const cached = spriteCache.get(key);
   if (cached) return cached;
 
   const size = 128;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const context = canvas.getContext("2d");
+  const canvas = spriteCanvas(size);
+  const context = context2d(canvas);
   if (context) {
     const gradient = context.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
     for (const [offset, color] of stops) gradient.addColorStop(offset, color);
@@ -270,8 +299,8 @@ const pointerGlowSprite = () =>
   ]);
 
 function drawRadial(
-  ctx: CanvasRenderingContext2D,
-  sprite: HTMLCanvasElement,
+  ctx: SkyContext,
+  sprite: SkySurface,
   x: number,
   y: number,
   radius: number,
@@ -301,14 +330,15 @@ function getSparkleShape(): Path2D {
   return sparkleShape;
 }
 
-export function createSky(canvas: HTMLCanvasElement): Sky {
-  const ctx = canvas.getContext("2d");
+export function createSky(canvas: SkySurface): Sky {
+  const ctx = context2d(canvas);
   if (!ctx) {
     return {
       start() {},
       stop() {},
       resize() {},
       renderOnce() {},
+      setReducedMotion() {},
       pointer() {},
       pointerOut() {},
       destroy() {},
@@ -325,8 +355,8 @@ export function createSky(canvas: HTMLCanvasElement): Sky {
   let startedAt = 0;
   let elapsed = 0;
   let running = false;
+  let reduced = false;
   const pointer = { x: 0, y: 0, active: false };
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let meteors: Meteor[] = [];
   let nextMeteorAt = 0;
   let pairAt = 0;
@@ -343,17 +373,19 @@ export function createSky(canvas: HTMLCanvasElement): Sky {
     stars = seedStars(count, haloCount, createRandom(SEED));
   }
 
-  function resize() {
-    width = window.innerWidth;
-    height = window.innerHeight;
+  function resize(nextWidth: number, nextHeight: number, nextDpr: number) {
+    width = nextWidth;
+    height = nextHeight;
     /* O céu é glow suave: 1,5 de DPR já é nítido. Em telas grandes, 1,25
        evita backing stores de dezenas de MB. */
     const maxDpr = width * height > 2_500_000 ? 1.25 : 1.5;
-    dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+    dpr = Math.min(nextDpr || 1, maxDpr);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
+    if ("style" in canvas) {
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+    }
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
     regenerate();
     /* Um resize não reinicia a espera: no mobile a barra de endereço muda a
@@ -385,7 +417,7 @@ export function createSky(canvas: HTMLCanvasElement): Sky {
   }
 
   function spawnMeteor(time: number) {
-    if (reducedMotion.matches || meteors.length >= 2 || width < 240) return;
+    if (reduced || meteors.length >= 2 || width < 240) return;
 
     const min = Math.min(width, height);
     const dir = Math.random() < 0.5 ? 1 : -1;
@@ -580,14 +612,14 @@ export function createSky(canvas: HTMLCanvasElement): Sky {
   function schedule() {
     if (!running) return;
     if (meteors.length) {
-      rafId = window.requestAnimationFrame(frame);
+      rafId = requestFrame(frame);
       return;
     }
-    timerId = window.setTimeout(() => {
+    timerId = globalThis.setTimeout(() => {
       timerId = 0;
       if (!running) return;
-      rafId = window.requestAnimationFrame(frame);
-    }, 40);
+      rafId = requestFrame(frame);
+    }, 40) as unknown as number;
   }
 
   function frame(now: number) {
@@ -604,8 +636,9 @@ export function createSky(canvas: HTMLCanvasElement): Sky {
 
   function start() {
     if (running) return;
+    if (!width || !height) return;
     /* Céu continua visível, mas parado: um frame estático em reduced motion. */
-    if (reducedMotion.matches) {
+    if (reduced) {
       paint(elapsed);
       return;
     }
@@ -619,32 +652,34 @@ export function createSky(canvas: HTMLCanvasElement): Sky {
     if (running) elapsed = (performance.now() - startedAt) / 1000;
     running = false;
     if (rafId) {
-      window.cancelAnimationFrame(rafId);
+      cancelFrame(rafId);
       rafId = 0;
     }
     if (timerId) {
-      window.clearTimeout(timerId);
+      globalThis.clearTimeout(timerId);
       timerId = 0;
     }
   }
 
-  const onReducedMotionChange = () => {
-    if (reducedMotion.matches) {
+  function setReducedMotion(next: boolean) {
+    if (next === reduced) return;
+    reduced = next;
+    if (reduced) {
       stop();
-      paint(elapsed);
+      if (width && height) paint(elapsed);
     } else {
       start();
     }
-  };
-  reducedMotion.addEventListener("change", onReducedMotionChange);
+  }
 
   return {
     start,
     stop,
     resize,
     renderOnce() {
-      paint(elapsed);
+      if (width && height) paint(elapsed);
     },
+    setReducedMotion,
     pointer(x, y) {
       if (pointer.active && Math.abs(x - pointer.x) < 1.5 && Math.abs(y - pointer.y) < 1.5) {
         return;
@@ -658,7 +693,6 @@ export function createSky(canvas: HTMLCanvasElement): Sky {
     },
     destroy() {
       stop();
-      reducedMotion.removeEventListener("change", onReducedMotionChange);
       stars = [];
       pointer.active = false;
     },

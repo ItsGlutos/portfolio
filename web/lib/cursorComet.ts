@@ -29,6 +29,80 @@ interface Point {
   y: number;
 }
 
+type GradientStop = readonly [number, string];
+
+const spriteCache = new Map<string, HTMLCanvasElement>();
+let sparkleShape: Path2D | null = null;
+
+function radialSprite(key: string, stops: readonly GradientStop[]): HTMLCanvasElement {
+  const cached = spriteCache.get(key);
+  if (cached) return cached;
+
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const pen = canvas.getContext("2d");
+  if (pen) {
+    const gradient = pen.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    for (const [offset, color] of stops) gradient.addColorStop(offset, color);
+    pen.fillStyle = gradient;
+    pen.fillRect(0, 0, size, size);
+  }
+  spriteCache.set(key, canvas);
+  return canvas;
+}
+
+const cursorGlowSprite = () =>
+  radialSprite("comet-glow", [
+    [0, "rgba(170,230,255,0.4)"],
+    [0.4, `rgba(${GLOW},0.17)`],
+    [1, `rgba(${GLOW},0)`],
+  ]);
+const cometBloomSprite = () =>
+  radialSprite("comet-bloom", [
+    [0, "rgba(180,236,255,0.46)"],
+    [0.4, `rgba(${GLOW},0.18)`],
+    [1, `rgba(${GLOW},0)`],
+  ]);
+const sparkleGlowSprite = () =>
+  radialSprite("comet-sparkle-glow", [
+    [0, `rgba(${GLOW},0.18)`],
+    [1, `rgba(${GLOW},0)`],
+  ]);
+
+function drawRadial(
+  ctx: CanvasRenderingContext2D,
+  sprite: HTMLCanvasElement,
+  x: number,
+  y: number,
+  radius: number,
+  alpha: number,
+) {
+  if (alpha <= 0 || radius <= 0) return;
+  ctx.globalAlpha = alpha > 1 ? 1 : alpha;
+  ctx.drawImage(sprite, x - radius, y - radius, radius * 2, radius * 2);
+  ctx.globalAlpha = 1;
+}
+
+function getSparkleShape(): Path2D {
+  if (!sparkleShape) {
+    const path = new Path2D();
+    const waist = 0.14;
+    for (let k = 0; k < 8; k += 1) {
+      const pointAngle = -Math.PI / 2 + (k * Math.PI) / 4;
+      const length = k % 2 === 0 ? 1 : waist;
+      const px = Math.cos(pointAngle) * length;
+      const py = Math.sin(pointAngle) * length;
+      if (k === 0) path.moveTo(px, py);
+      else path.lineTo(px, py);
+    }
+    path.closePath();
+    sparkleShape = path;
+  }
+  return sparkleShape;
+}
+
 function drawSparkle(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -39,33 +113,15 @@ function drawSparkle(
   color: string,
 ) {
   const glowRadius = radius * 2.6;
-  const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, glowRadius);
-  glow.addColorStop(0, `rgba(${GLOW},${(alpha / 255) * 0.18})`);
-  glow.addColorStop(1, `rgba(${GLOW},0)`);
+  drawRadial(ctx, sparkleGlowSprite(), x, y, glowRadius, alpha / 255);
 
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = glow;
-  ctx.beginPath();
-  ctx.arc(0, 0, glowRadius, 0, TAU);
-  ctx.fill();
-
-  const waist = radius * 0.14;
+  ctx.scale(radius, radius);
   ctx.globalAlpha = alpha / 255;
   ctx.fillStyle = color;
-  ctx.beginPath();
-  for (let k = 0; k < 8; k += 1) {
-    const pointAngle = -Math.PI / 2 + (k * Math.PI) / 4;
-    const length = k % 2 === 0 ? radius : waist;
-    const px = Math.cos(pointAngle) * length;
-    const py = Math.sin(pointAngle) * length;
-    if (k === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  }
-  ctx.closePath();
-  ctx.fill();
+  ctx.fill(getSparkleShape());
   ctx.restore();
 }
 
@@ -148,21 +204,7 @@ export function createCursorComet(canvas: HTMLCanvasElement): CursorComet {
 
     /* Glow em volta do cursor: presença controla tamanho e intensidade. */
     const glowRadius = 64 + 22 * presence;
-    const glow = ctx!.createRadialGradient(
-      centerX,
-      centerY,
-      0,
-      centerX,
-      centerY,
-      glowRadius,
-    );
-    glow.addColorStop(0, `rgba(170, 230, 255,${(0.4 * presence).toFixed(3)})`);
-    glow.addColorStop(0.4, `rgba(${GLOW},${(0.17 * presence).toFixed(3)})`);
-    glow.addColorStop(1, `rgba(${GLOW},0)`);
-    ctx!.fillStyle = glow;
-    ctx!.beginPath();
-    ctx!.arc(centerX, centerY, glowRadius, 0, TAU);
-    ctx!.fill();
+    drawRadial(ctx!, cursorGlowSprite(), centerX, centerY, glowRadius, presence);
 
     /* Com reduced motion o gesto continua tendo resposta, mas sem orbita. */
     if (reducedMotion.matches) return;
@@ -224,21 +266,7 @@ export function createCursorComet(canvas: HTMLCanvasElement): CursorComet {
 
     /* Bloom curto na cabeça. */
     const bloomRadius = 24;
-    const bloom = ctx!.createRadialGradient(
-      starX,
-      starY,
-      0,
-      starX,
-      starY,
-      bloomRadius,
-    );
-    bloom.addColorStop(0, `rgba(180, 236, 255, ${(0.46 * presence).toFixed(3)})`);
-    bloom.addColorStop(0.4, `rgba(${GLOW},${(0.18 * presence).toFixed(3)})`);
-    bloom.addColorStop(1, `rgba(${GLOW},0)`);
-    ctx!.fillStyle = bloom;
-    ctx!.beginPath();
-    ctx!.arc(starX, starY, bloomRadius, 0, TAU);
-    ctx!.fill();
+    drawRadial(ctx!, cometBloomSprite(), starX, starY, bloomRadius, presence);
 
     drawSparkle(ctx!, starX, starY, 5.4 + 1.5 * presence, heading, 245 * presence, STAR_COLOR);
 

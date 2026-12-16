@@ -27,8 +27,8 @@ npm run lint         # oxlint
 - **Duas leituras dos cases publicados.** As pranchas de PagFlow e Frete Líquido alternam entre a explicação **gerencial** (padrão, para recrutadores e público não técnico) e a **técnica**, trocando também as tags. A escolha fica em `localStorage` por projeto.
 - **Componentes com estado no React.** Filtro, menu, céu, leituras do case e inclinação do retrato são componentes/hooks; o `site.js` global de 295 linhas não existe mais.
 - **Estrela cadente.** O céu ganhou uma passagem rara: um dos ✦ se desgarra, atravessa o céu em ~0,7 s e some. A frequência é controlada em `lib/starfield.ts` (`METEOR_FIRST`, `METEOR_GAP`, `METEOR_PAIR_CHANCE`): a primeira vem depois de 8–13 s, as seguintes esperam 34–76 s, e em 18% das vezes uma segunda passa logo atrás. Com reduced motion, nenhuma passa.
-- **Céu em Canvas isolado.** `lib/starfield.ts` é lógica pura (semente fixa, 25 fps, constelação); `SkyCanvas` só liga ao ciclo de vida. Dá para testar e trocar por WebGL sem tocar no resto. O céu continua a 25 fps; só a cadente sobe para 60 fps enquanto atravessa, para o rastro não picotar.
-- **Glow orbital no clique.** Segurar o botão esquerdo no fundo do site acende um glow ciano e uma estrela de quatro pontas passa a orbitar o cursor, com rastro. Ao soltar, tudo desacelera e some. O gesto só nasce fora de elementos interativos (links, botões, campos, abas, vídeo, diálogos); `lib/cursorComet.ts` é lógica pura de Canvas e `components/sky/CursorComet.tsx` só filtra o alvo e liga os eventos. Com reduced motion, resta o glow — sem órbita.
+- **Céu em Canvas isolado.** `lib/starfield.ts` é lógica pura (semente fixa, 25 fps, constelação); `SkyCanvas` pinta em um Worker com `OffscreenCanvas` (fora da thread principal) e cai para o mesmo `createSky` no thread principal onde não há suporte. O céu continua a 25 fps; só a cadente sobe para 60 fps enquanto atravessa, para o rastro não picotar.
+- **Glow orbital no clique.** Segurar o botão esquerdo no fundo do site acende um glow ciano e uma estrela de quatro pontas passa a orbitar o cursor, com rastro. Ao soltar, tudo desacelera e some. O gesto só nasce fora de elementos interativos (links, botões, campos, abas, vídeo, diálogos); `lib/cursorComet.ts` é lógica pura de Canvas (gradientes em sprites) e `components/sky/CursorComet.tsx` só filtra o alvo e liga os eventos. O módulo carrega no idle e o primeiro clique fica guardado até ele chegar. Com reduced motion, resta o glow — sem órbita.
 - **Fontes de verdade.** Space Grotesk e JetBrains Mono em WOFF2 com subset latino: **432 KB → 86 KB** no total.
 - **SVGO no build.** Marca e ícone do PagFlow caíram de 138 KB para 48 KB.
 - **SEO nativo.** `metadata` por rota, `canonical`, Open Graph/Twitter, JSON-LD (`Person` + `WebSite`), `sitemap.xml`, `robots.txt`, `manifest` e imagem social 1200×630 gerada no build (`app/opengraph-image.tsx`).
@@ -58,7 +58,7 @@ components/
   sky/                  SkyCanvas · CursorComet · BatConstellation (divisor)
   motion/               MotionRoot (Lenis), RevealRoot (revelação)
 content/                profile.ts · projects.ts  (fonte única)
-lib/                    starfield, cursorComet, useInView, useReducedMotion, asset (basePath), site (URL/prévia), cn
+lib/                    starfield (+ worker/protocolo), cursorComet, useInView, useReducedMotion, asset (basePath), site (URL/prévia), cn
 scripts/build-pages.mjs build da prévia do GitHub Pages (basePath + noindex + .nojekyll)
 public/assets/          marca, ícones dos cases (PagFlow e Frete Líquido)
 vercel.json             headers, cache e trailingSlash do deploy real

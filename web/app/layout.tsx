@@ -161,7 +161,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="page">
           <ScrollProgress />
           <Header />
-          <main id="conteudo" data-glisse-backdrop>
+          <main id="conteudo">
             {children}
           </main>
           <Footer />
