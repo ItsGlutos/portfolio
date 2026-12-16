@@ -282,7 +282,7 @@ Círculos são reservados a funções de observação: órbitas ao redor do retr
 Não existem campos de formulário no produto: o contato acontece por `mailto:` e links externos. Qualquer campo futuro deve nascer do mesmo vocabulário — superfície grafite, borda de 1px, raio 9px, foco de 2px em Ciano Estelar com `offset: 3px` — sem inventar uma segunda linguagem de formulário.
 
 ### Navigation
-- **Desktop:** barra sólida de 60px dentro de um header fixo de 76px, raio 16px, fundo Grafite de Carta, borda de 1px e luz de topo; sem vidro, blur ou refração. Ao rolar a borda sobe para Linha de Carta Forte e com o menu aberto o fundo sobe para Grafite Elevado.
+- **Desktop:** barra de 60px dentro de um header fixo de 76px, raio 16px, fundo Grafite de Carta a 70% com frost de `blur(16px) saturate(1.4)` só na barra, borda de 1px e luz de topo — sem refração nem filtro na página. Ao rolar a borda sobe para Linha de Carta Forte e o fundo para 80%; com o menu aberto o fundo fica mais opaco (88%). Sem suporte a `backdrop-filter` ou com transparência reduzida, o fundo vira Grafite de Carta sólido.
 - **Links:** 36px de altura, 13px em Tinta de Carta Média; hover em Tinta de Carta com fundo `rgba(20, 41, 63, 0.55)`; ativo ganha sublinhado de 1px em Ciano Estelar a 5px da base, alinhado ao padding.
 - **Status:** ponto verde de 5px + "Disponível" em mono de 12px, sem caixa alta.
 - **Mobile:** abaixo de 780px a barra troca para ícone de menu; o painel é uma folha de 98% de opacidade com blur de 20px, links de 56px, borda de 1px e âncora de e-mail no rodapé. Fecha com Esc, clique fora, rotação para paisagem e devolve a rolagem exata.
