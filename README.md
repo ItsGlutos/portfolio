@@ -1,6 +1,6 @@
 # gutoexplorer — portfólio
 
-Este é o site do **gutoexplorer**, meu portfólio. Sou **Gustavo Pinheiro**, profissional de dados com foco em análise, melhoria de processos e apoio à decisão. Na página apresento minha trajetória, cinco trabalhos — três casos e dois artigos publicados no Medium — e meus canais de contato. O primeiro projeto em destaque é o **PagFlow**, apresentado em duas leituras.
+Este é o site do **gutoexplorer**, meu portfólio. Sou **Gustavo Pinheiro**, profissional de dados com foco em análise, melhoria de processos e apoio à decisão. Na página apresento minha trajetória, seis trabalhos — dois produtos publicados, dois artigos publicados no Medium e dois cases privados — e meus canais de contato. O primeiro projeto em destaque é o **PagFlow**, apresentado em duas leituras.
 
 Para o tema, escolhi o **Céu Estrelado**: gradiente noturno, estrelas em canvas, um azul de ação (`--accent`) e um azul celeste de marca (`--celeste`).
 

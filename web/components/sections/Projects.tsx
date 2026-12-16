@@ -1,10 +1,10 @@
 import { socials } from "@/content/profile";
 import { InfoIcon } from "@/components/ui/icons";
-import { ProjectsRail } from "@/components/projects/ProjectsRail";
+import { ProjectsCatalog } from "@/components/projects/ProjectsCatalog";
 
 export function Projects() {
   return (
-    <ProjectsRail>
+    <ProjectsCatalog>
       <p className="projects__note">
         <InfoIcon />
         <span>
@@ -17,6 +17,6 @@ export function Projects() {
           .
         </span>
       </p>
-    </ProjectsRail>
+    </ProjectsCatalog>
   );
 }

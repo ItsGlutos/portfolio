@@ -1,0 +1,737 @@
+/* ==========================================================================
+   Catálogo de projetos em pranchas
+   Pranchas largas para os produtos publicados, faixas de leitura para as
+   publicações e cartões compactos para os cases privados. Sem scroll horizontal:
+   a página rola na vertical e os filtros recortam os grupos visíveis.
+   ========================================================================== */
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-6);
+  margin-bottom: clamp(36px, 4.5vw, 56px);
+}
+
+.intro {
+  max-width: 720px;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--t-h2);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: var(--lh-heading);
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 58ch;
+  margin-top: var(--s-4);
+  color: var(--text-2);
+  font-size: var(--t-16);
+}
+
+.filters {
+  flex: none;
+}
+
+/* Catálogo --------------------------------------------------------------- */
+.catalog {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(36px, 4.5vw, 56px);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2vw, 24px);
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+
+.groupTitle {
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: var(--t-12);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.groupRule {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.groupCount {
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: var(--t-12);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.plates {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 2.4vw, 28px);
+}
+
+.strips {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 1.6vw, 20px);
+}
+
+.privates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 2.4vw, 28px);
+}
+
+.empty {
+  color: var(--text-2);
+  font-size: var(--t-14);
+}
+
+/* Superfícies e poços de mídia ------------------------------------------- */
+.plate,
+.strip,
+.compact {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  overflow: hidden;
+  transition: border-color var(--dur-mid) linear,
+    background-color var(--dur-mid) linear;
+}
+
+.plate:hover,
+.plate:focus-within,
+.strip:hover,
+.strip:focus-within,
+.compact:hover,
+.compact:focus-within {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+.plateMedia,
+.stripMedia,
+.compactMedia {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(90% 78% at 50% 18%, var(--signal-soft), transparent 62%),
+    var(--surface-deep);
+  overflow: hidden;
+}
+
+/* Índice, selo e marca d'água -------------------------------------------- */
+.index {
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: var(--t-12);
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.plateMedia .index,
+.stripMedia .index,
+.compactMedia .index {
+  position: absolute;
+  top: var(--s-4);
+  left: var(--s-4);
+  z-index: 2;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--badge-scrim);
+  color: var(--text-2);
+  font-size: var(--t-12);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.badge svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+.badgeDot {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.plateMedia .badge,
+.compactMedia .badge {
+  position: absolute;
+  top: var(--s-4);
+  right: var(--s-4);
+  z-index: 2;
+}
+
+.watermark {
+  position: absolute;
+  bottom: -0.18em;
+  left: 0.12em;
+  z-index: 0;
+  color: var(--text-watermark);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: -0.09em;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Cabeçalho dos cartões -------------------------------------------------- */
+.cardTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-3);
+}
+
+.kicker {
+  color: var(--signal);
+  font-family: var(--font-mono);
+  font-size: var(--t-12);
+  letter-spacing: 0.08em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.year {
+  flex: none;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: var(--t-12);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.plateTitle,
+.stripTitle,
+.compactTitle,
+.plateDesc,
+.stripDesc,
+.compactDesc,
+.kicker,
+.footLabel {
+  overflow-wrap: break-word;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-deep);
+  color: var(--text-2);
+  font-size: var(--t-12);
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-top: clamp(16px, 1.8vw, 24px);
+  padding-top: clamp(14px, 1.6vw, 20px);
+  border-top: 1px solid var(--border);
+}
+
+.footLabel {
+  color: var(--text-3);
+  font-size: var(--t-12);
+  line-height: 1.4;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--signal-line);
+  border-radius: var(--r-control);
+  background: var(--signal-soft);
+  color: var(--signal-strong);
+  font-size: var(--t-13);
+  font-weight: 500;
+  line-height: 1.15;
+  text-align: center;
+  transition: color var(--dur-fast) linear,
+    border-color var(--dur-fast) linear, background-color var(--dur-fast) linear;
+}
+
+.action:hover,
+.action:focus-visible {
+  border-color: var(--signal);
+  background: var(--signal-wash);
+  color: var(--text);
+}
+
+.action svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  transition: transform var(--dur-mid) var(--ease);
+}
+
+.action:hover svg {
+  transform: translateX(3px);
+}
+
+.bottom {
+  margin-top: auto;
+  padding-top: clamp(20px, 2.2vw, 32px);
+}
+
+/* Prancha — produtos publicados ------------------------------------------ */
+.plate {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.82fr) minmax(0, 1.18fr);
+}
+
+.plateMedia {
+  min-height: clamp(360px, 30vw, 500px);
+  padding: clamp(24px, 3vw, 48px);
+  border-right: 1px solid var(--border);
+}
+
+.plateMedia .watermark {
+  font-size: clamp(5.5rem, 11vw, 12rem);
+}
+
+.halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: min(72%, 400px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 1px solid var(--signal-line);
+  border-radius: 50%;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.halo::before {
+  content: "";
+  position: absolute;
+  inset: 13%;
+  border: 1px dashed var(--signal-dash);
+  border-radius: 50%;
+}
+
+.artIcon {
+  position: relative;
+  z-index: 1;
+  width: min(72%, 300px);
+  height: auto;
+  border-radius: 22%;
+  box-shadow: var(--shadow-icon);
+  transition: transform var(--dur-mid) var(--ease);
+}
+
+.plate:hover .artIcon,
+.plate:focus-within .artIcon {
+  transform: scale(1.025);
+}
+
+.plateBody {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(24px, 3.2vw, 48px);
+}
+
+.plateTitle {
+  margin-top: clamp(12px, 1.4vw, 18px);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 2.4vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.plateDesc {
+  max-width: 64ch;
+  margin-top: var(--s-4);
+  color: var(--text-2);
+  font-size: clamp(0.9375rem, 1.05vw, 1rem);
+  line-height: 1.62;
+  text-wrap: pretty;
+}
+
+/* Duas leituras do case --------------------------------------------------- */
+.viewToggle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  gap: 2px;
+  margin-bottom: var(--s-3);
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--surface-deep);
+}
+
+.viewToggle button {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  color: var(--text-3);
+  font-size: var(--t-12);
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) linear,
+    color var(--dur-fast) linear;
+}
+
+.viewToggle button:hover:not([aria-pressed="true"]) {
+  color: var(--text);
+}
+
+.viewToggle button[aria-pressed="true"] {
+  background: var(--surface-3);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.viewToggle button:focus-visible {
+  outline-offset: 1px;
+}
+
+/* Faixa de leitura — publicações ----------------------------------------- */
+.strip {
+  display: grid;
+  grid-template-columns: minmax(190px, 230px) minmax(0, 1fr) minmax(190px, max-content);
+  grid-template-areas: "media body side";
+}
+
+.stripMedia {
+  grid-area: media;
+  padding: var(--s-6);
+  border-right: 1px solid var(--border);
+}
+
+.stripMedia .watermark {
+  font-size: clamp(4.5rem, 7vw, 8rem);
+}
+
+.readingArt {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 190px;
+  height: auto;
+}
+
+.stripBody {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(20px, 2.4vw, 28px);
+}
+
+.stripTitle {
+  max-width: 34ch;
+  margin-top: var(--s-3);
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 1.65vw, 1.5rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.stripDesc {
+  max-width: 68ch;
+  margin-top: var(--s-3);
+  color: var(--text-2);
+  font-size: clamp(0.875rem, 0.95vw, 0.9375rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.stripBody .tags {
+  margin-top: var(--s-4);
+}
+
+.stripSide {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: clamp(20px, 2.4vw, 28px);
+  border-left: 1px solid var(--border);
+}
+
+.sideFoot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-3);
+  width: 100%;
+}
+
+/* Cartão compacto — cases privados --------------------------------------- */
+.compact {
+  display: flex;
+  flex-direction: column;
+}
+
+.compactMedia {
+  height: clamp(150px, 17vw, 200px);
+  border-bottom: 1px solid var(--border);
+}
+
+.compactMedia .watermark {
+  font-size: clamp(4rem, 8vw, 6.5rem);
+}
+
+.fillArt {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+
+.compactBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(18px, 1.8vw, 24px);
+}
+
+.compactTitle {
+  margin-top: var(--s-3);
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 1.55vw, 1.5rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.compactDesc {
+  margin-top: var(--s-3);
+  color: var(--text-2);
+  font-size: clamp(0.875rem, 0.95vw, 0.9375rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.compact .bottom {
+  padding-top: var(--s-4);
+}
+
+.compact .foot {
+  margin-top: var(--s-4);
+  padding-top: var(--s-3);
+}
+
+/* Responsivo ------------------------------------------------------------- */
+@media (max-width: 1020px) {
+  .strip {
+    grid-template-columns: 190px minmax(0, 1fr);
+    grid-template-areas:
+      "media body"
+      "side side";
+  }
+
+  .stripSide {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-4);
+    padding: var(--s-4) clamp(20px, 2.4vw, 28px);
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+
+  .sideFoot {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-4);
+    width: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  .privates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .plate {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plateMedia {
+    min-height: 0;
+    aspect-ratio: 16 / 7;
+    padding: var(--s-5);
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .plateMedia .watermark {
+    font-size: clamp(4rem, 12vw, 8rem);
+  }
+
+  .artIcon {
+    width: min(36%, 180px);
+  }
+
+  .halo {
+    width: min(52%, 300px);
+  }
+}
+
+@media (max-width: 680px) {
+  .head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-5);
+  }
+
+  .strip {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "media"
+      "body"
+      "side";
+  }
+
+  .stripMedia {
+    aspect-ratio: 16 / 7;
+    padding: var(--s-4);
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .readingArt {
+    max-width: 170px;
+  }
+
+  .stripBody {
+    padding: var(--s-5);
+  }
+
+  .stripSide {
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--s-4) var(--s-5) var(--s-5);
+  }
+
+  .stripSide .badge {
+    align-self: flex-start;
+  }
+
+  .sideFoot {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .compactMedia {
+    height: 150px;
+  }
+
+  .viewToggle button {
+    min-height: 44px;
+    padding: 0 14px;
+  }
+
+  .plate .foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-3);
+  }
+
+  .action {
+    min-height: 44px;
+    padding: 0 14px;
+  }
+
+  .plate .action,
+  .stripSide .action {
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+@media (pointer: coarse) {
+  .filters :global(.segmented__btn) {
+    height: 44px;
+  }
+
+  .viewToggle button {
+    min-height: 44px;
+    padding: 0 14px;
+  }
+
+  .action {
+    min-height: 44px;
+    padding: 0 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate,
+  .strip,
+  .compact,
+  .artIcon,
+  .action,
+  .action svg,
+  .viewToggle button {
+    transition: none;
+  }
+}
